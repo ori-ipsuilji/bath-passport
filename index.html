@@ -1,0 +1,54 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>목욕여권</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#143f43;font:16px system-ui,sans-serif}main,header{width:min(1040px,92%);margin:auto}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:84px;font-weight:900;font-size:25px}button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:none;font-size:14px;font-weight:700;padding:10px;border-radius:10px}button:hover,a:hover{background:#143f4310}.hot{background:#c8412c;color:white;padding:13px 20px}.hot:hover{background:#ad3927}article{position:relative;overflow:hidden;background-color:#bce5db;background-image:linear-gradient(#ffffff65 2px,transparent 2px),linear-gradient(90deg,#ffffff65 2px,transparent 2px);background-size:44px 44px;border:2px solid;border-radius:22px;padding:40px}article svg{position:absolute;right:0;bottom:0;width:56%}article div{position:relative}small{letter-spacing:2px;font-weight:800}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-2px;margin:10px 0 24px;font-weight:950}strong{font-size:26px}section{margin:28px 0 16px}h2{margin:0;font-size:22px}nav{display:flex;gap:4px}.on{background:#15474a!important;color:white}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.slot{background:#fffdf7;border:1px solid #d9d7c8;min-height:208px;border-radius:16px;display:grid;place-content:center;justify-items:center;gap:7px;overflow-wrap:anywhere}.ring{border:2px dashed #c4cec4;border-radius:50%;width:112px;height:112px;display:grid;place-content:center;font-size:46px;color:#ccd5ca}.first{border:2px dashed #cf5843;color:#bd402d}.first .ring{border-color:#e9ac99;color:inherit}.ink{transform:rotate(-9deg);border:5px double;color:#c34430;font-size:44px}.ink small{font-size:12px}footer{margin:24px 0;color:#526c69;flex-wrap:wrap;font-size:14px}dialog{width:min(460px,94%);border:0;color:inherit;border-radius:20px;background:#fffdf6;padding:24px}dialog::backdrop{background:#092d32aa}dialog section{margin:0 0 16px}input,select,textarea{font:inherit;color:inherit;width:100%;border:1px solid #b8c8bf;border-radius:9px;padding:11px;background:white;margin:5px 0 13px}label{font-size:14px;font-weight:bold}#hits{max-height:210px;overflow:auto}#hits button{display:block;text-align:left;width:100%;border-bottom:1px solid #ddd}p{font-size:14px;line-height:1.6}a{display:block;text-align:center;text-decoration:underline}#remove{color:#bd402d} @media(max-width:740px){#grid{grid-template-columns:repeat(2,1fr);gap:10px}article{padding:22px 20px 136px}article svg{width:310px}header{height:70px;font-size:22px}.slot{min-height:176px}h2{font-size:19px}nav button{padding:9px}footer{justify-content:center}}
+</style>
+<header><span><span style="color:#c8412c;font-size:32px">♨︎</span> 목욕여권</span><button class=hot onclick="start()">＋ 방문 기록</button></header>
+<main><article>
+<svg viewBox="0 0 560 255" aria-hidden="true">
+<circle cx="416" cy="92" r="64" fill="#fa8054"/>
+<path fill="#fffbee" d="M50 88q0-19 25-17a26 26 0 0 1 51 0q30-3 30 17M430 65q0-14 19-14a21 21 0 0 1 41 0q32-4 32 14"/>
+<path fill="#478988" d="M50 215Q200 160 256 60h64Q410 181 560 195V255H50"/>
+<path fill="#fffdf1" d="M211 119Q240 88 256 60h64l50 56-42-18 1 18-34-24-17 25-7-20-24 22 2-18Z"/>
+<path fill="#256061" d="M0 240Q90 125 170 177T395 165T580 149V255H0"/>
+<path fill="#50bcb9" d="M0 212Q70 185 140 205T300 204T560 195V255H0"/>
+<g stroke="#183f40" stroke-width="4" stroke-linejoin="round"><path fill="#ffdb57" d="M263 164a45 45 0 1 1 76-9q24 25 74-2 2 68-87 69-98-2-63-58Z"/><path fill="#ff8b42" d="M264 135l-34 9q18 20 41 6Z"/><circle cx="283" cy="127" r="3"/><path fill="#fff9e8" d="M264 95q-4-15 12-16l61 6q15 5 7 19Z"/><path fill="none" d="M306 184q19 20 59-2"/></g>
+<path d="M90 224h100m55 0h124m34-12h86m-155 28h86M186 75q-18-16 0-36m17 36q-18-16 0-36" stroke="#fffde9" stroke-linecap="round" stroke-width="6" fill="none"/></svg>
+<div><small>BATH PASSPORT</small><h1>나의 목욕 여행</h1><strong id=count>0</strong> 곳 수집　 |　 총 <strong id=total>0</strong> 회 방문</div></article>
+<section><h2>스탬프북</h2><nav id=filters></nav></section><div id=grid></div>
+<footer>이 브라우저에만 저장돼요.<div><button onclick="backup()">백업 저장</button><button onclick="file.click()">불러오기</button><input hidden type=file id=file accept=".json"></div></footer></main>
+<dialog id=box><section><h2 id=heading></h2><button onclick="box.close()">닫기 ×</button></section>
+<div id=searcher><select id=country onchange="lookup()"><option>한국</option><option>일본</option></select><input id=query placeholder="지역 또는 시설명 검색" oninput="lookup()"><div id=hits></div><a target=_blank rel=noopener id=maps>구글 지도에서 더 찾기 ↗</a><button class=hot style="width:100%" onclick="edit()">직접 입력</button></div>
+<form id=entry><label>국가<select id=nation><option>한국</option><option>일본</option></select></label><label>시설명<input id=place required maxlength=100 pattern=".*\S.*"></label><label>지역<input id=city required maxlength=60 pattern=".*\S.*"></label><label>종류<select id=kind><option>목욕탕</option><option>사우나</option><option>찜질방</option><option>온천</option></select></label><label>방문일<input id=day type=date required></label><label>한 줄 후기<textarea id=memo maxlength=500></textarea></label><section><button type=button id=remove>삭제</button><button class=hot id=save>도장 찍기</button></section></form><div id=history></div></dialog>
+<script>
+const key='bath-pass-v1',countries=['전체','한국','일본'],types=['목욕탕','사우나','찜질방','온천'],norm=s=>s.toLowerCase().replace(/\s/g,''),group=r=>JSON.stringify([r.c,norm(r.p),norm(r.a)])
+let rows=JSON.parse(localStorage.getItem(key)||'[]'),filter='전체',index=-1
+const catalog=['서울|숲속한방랜드|2','서울|스파렉스 동대문|2','부산|스파랜드 센텀시티|2','부산|허심청|3','아산|온양관광호텔 대온천탕|3','대구|엘리바덴 신월성점|2','하남|아쿠아필드 하남|2','고양|아쿠아필드 고양|2','속초|척산온천휴양촌|3','대전|유성온천 불가마사우나|1','도쿄 東京|고가네유 黄金湯|0','도쿄 東京|사우나 호쿠오 サウナ北欧|1','도쿄 東京|스파 라쿠아 スパ ラクーア|3','오사카 大阪|스파월드 スパワールド|3','오사카 大阪|소라니와 온천 空庭温泉|3','교토 京都|후나오카 온천 船岡温泉|0','마쓰야마 松山|도고 온천 본관 道後温泉本館|3','벳푸 別府|다케가와라 온천 竹瓦温泉|3','후쿠오카 福岡|나미하노유 波葉の湯|3','삿포로 札幌|호헤이쿄 온천 豊平峡温泉|3','고베 神戸|아리마 온천 킨노유 金の湯|3','하코네 箱根|텐잔 天山|3'].map((s,i)=>{let [a,p,t]=s.split('|');return {a,p,t:types[t],c:countries[i<10?1:2]}})
+function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
+function render(){
+filters.replaceChildren();countries.forEach(c=>btn(filters,c,()=>{filter=c;render()},filter===c?'on':''))
+count.textContent=new Set(rows.map(group)).size;total.textContent=rows.length
+grid.replaceChildren()
+let list=rows.filter(r=>filter==='전체'||filter===r.c).sort((a,b)=>b.d.localeCompare(a.d))
+for(let r of new Map(list.map(r=>[group(r),r])).keys()){
+let v=list.find(x=>group(x)===r),b=btn(grid,'',()=>show(v),'slot')
+b.innerHTML='<span class="ring ink">♨︎<small>'+v.t+'</small></span><b></b><span></span>';b.children[1].textContent=v.p;b.lastChild.textContent=v.a+' · '+v.d.replaceAll('-','.')
+}
+btn(grid,'',start,'slot first').innerHTML='<span class=ring>＋</span>방문 기록 추가'
+while(grid.children.length<8||grid.children.length%4){let d=document.createElement('div');d.className='slot';d.innerHTML='<span class=ring>♨︎</span>';grid.append(d)}
+}
+function panel(title,active){heading.textContent=title;for(let v of [searcher,entry,historyList])v.hidden=v!==active;if(!box.open)box.showModal();box.scrollTop=0}
+const historyList=document.getElementById('history')
+function start(){country.value=filter==='일본'?filter:'한국';query.value='';panel('목욕 시설 찾기',searcher);lookup()}
+function lookup(){hits.replaceChildren();let q=norm(query.value)
+for(let v of new Map([...catalog,...rows].map(r=>[group(r),r])).values())if(v.c===country.value&&norm(v.a+v.p+v.t).includes(q))btn(hits,v.p+' · '+v.a,()=>edit(v))
+if(!hits.children.length)hits.textContent='저장된 목록에 없어요. 직접 추가해 주세요.'
+maps.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((country.value==='일본'?'日本 ':'대한민국 ')+(query.value.trim()||(country.value==='일본'?'銭湯':'목욕탕')))}
+function show(v){panel(v.p,historyList);historyList.replaceChildren();btn(historyList,'＋ 재방문 기록',()=>edit(v),'hot');rows.forEach((r,i)=>{if(group(v)===group(r)){let p=document.createElement('p');p.textContent=[r.d,r.c,r.a,r.t,r.m].filter(Boolean).join(' · ');historyList.append(p);btn(historyList,'기록 수정',()=>edit(r,i))}})}
+function edit(v={},i=-1){index=i;panel(i<0?'방문 기록':'기록 수정',entry);nation.value=v.c||country.value;place.value=v.p||query.value;city.value=v.a||'';kind.value=v.t||types[0];day.max=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);day.value=i<0?day.max:v.d;memo.value=i<0?'':v.m;document.getElementById('remove').hidden=i<0;save.textContent=i<0?'도장 찍기':'저장'}
+function commit(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{return alert('저장 공간을 확인해 주세요.')}rows=next;filter='전체';box.close();render()}
+entry.onsubmit=e=>{e.preventDefault();let v={p:place.value.trim(),a:city.value.trim(),c:nation.value,t:kind.value,d:day.value,m:memo.value};let next=rows.slice();if(index<0)next.unshift(v);else next[index]=v;commit(next)}
+document.getElementById('remove').onclick=()=>confirm('이 방문 기록을 삭제할까요?')&&commit(rows.filter((_,i)=>i!==index))
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}));a.download='bath-passport.json';a.click()}
+file.onchange=async()=>{try{let data=JSON.parse(await file.files[0].text());if(!data.every(r=>countries.slice(1).includes(r.c)&&types.includes(r.t)&&[r.p,r.a,r.m,r.d].every(x=>typeof x==='string')&&/^\d{4}-\d\d-\d\d$/.test(r.d)))throw Error();if(confirm('현재 기록을 백업 파일의 '+data.length+'건으로 교체할까요?'))commit(data)}catch{alert('백업 파일을 확인해 주세요.')}file.value=''}
+render()
+</script></html>
