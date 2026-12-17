@@ -75,7 +75,7 @@ function render(top) {
   document.body.dataset.page = p || 'home'; document.body.classList.toggle('night', !p && isNight()); $('#motion').textContent = still() ? '움직임 켜기' : '움직임 끄기';
   if (!p) newYuzu = false;
   if (top) enter(); else $('#app').classList.remove('fresh'); pill();
-  if (p === 'r') rallyMap(id); if (p === 'find') findMap();
+  if (p === 'r') rallyMap(id); if (p === 'find') findMap(); if (p === 'book') worldMap();
   if (top) scrollTo(0, 0);
 }
 addEventListener('hashchange', () => render(true));
@@ -134,8 +134,16 @@ function bookView() {
   const uniq = new Set(rows.map(v => keyOf(v.c, v.p, v.a))).size, byC = COUNTRIES.map(c => [c, rows.filter(v => v.c === c).length]).filter(([c, k], i) => i < 2 || k);
   if (!rows.length) return `<div class="wrap"><div class="none"><div class="blank">${['plum', 'steam', 'milk'].map((m, i) => `<i style="color:${['#e2452f', '#2459b8', '#1c7a57'][i]};rotate:${[-9, 5, 11][i]}deg">${stampArt(['첫 탕', '단골', '완주'][i], m, '')}</i>`).join('')}</div><h1>도장첩이 아직 비어 있어요</h1><p>예전에 다녀온 곳도 날짜를 바꿔서 찍을 수 있어요.</p><button class="main" data-do="stampNew">${icon('stamp')}첫 도장 찍기</button></div></div>`;
   return `<div class="wrap"><section class="pass"><div><h1>내 도장첩</h1><p>${uniq}곳에서 ${rows.length}번 담갔어요</p></div>${levelBar(rows.length)}<dl>${[...byC, ...TYPES.map(t => [t, n(t)])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
+<section class="nations rv"><div class="head"><div><h2>나라 도장</h2><p class="fine">다녀온 나라는 도장이 찍히고 지도에 색이 칠해져요.</p></div><strong class="cnt">${COUNTRIES.filter(c => rows.some(v => v.c === c)).length}/${COUNTRIES.length}</strong></div><div id="wmap" class="wmap"></div><div class="ngrid">${COUNTRIES.map(c => { const k = rows.filter(v => v.c === c).length, [m, col] = NATION[c]; return `<button class="nat ${k ? 'on' : ''}" data-region-go="${c}" style="color:${k ? col : '#c5ced8'}"><i style="rotate:${tilt(c)}deg">${stampArt(c, m, k ? k + '번' : '', !k)}</i><b>${c}</b><small>${k ? k + '번 담갔어요' : '아직'}</small></button>` }).join('')}</div></section>
 ${won.length ? `<section><h2>모은 칭호</h2><ul class="titles">${won.map(r => `<li style="--c:${r.c}">${esc(r.gift || r.t + ' 완주자')}<small>${esc(r.t)}</small></li>`).join('')}</ul></section>` : ''}
 ${Object.keys(by).sort().reverse().map(y => `<section><h2>${y}년 <small>${by[y].length}번</small></h2><div class="pages">${by[y].map(([v, i]) => `<button class="vis rv" data-visit="${i}">${v.photo ? `<img src="${esc(v.photo)}" alt="" loading="lazy">` : ''}<i style="color:${colorOf(v)};rotate:${tilt(v.p + v.d)}deg">${stampArt(clean(v.p), motifOf(placeOfVisit(v)), dot(v.d))}</i><strong>${esc(v.p)}</strong><small>${esc(v.a)}</small>${v.m ? `<span>${esc(v.m)}</span>` : ''}</button>`).join('')}</div></section>`).join('')}<div class="row mid"><button class="main" data-do="stampNew">${icon('stamp')}도장 찍기</button></div></div>`;
+}
+
+function worldMap() {
+  if (!$('#wmap') || !baseMap('#wmap')) return;
+  map.setView([30, 40], 1.5);
+  COUNTRIES.forEach(c => { const p = middle(c), k = rows.filter(v => v.c === c).length; if (!p) return; L.circleMarker(p, { radius: k ? 15 : 9, weight: 3, color: '#fff', fillColor: k ? NATION[c][1] : '#9aa7b8', fillOpacity: k ? .95 : .55 }).bindTooltip(`${c} ${k ? k + '번' : '아직'}`).on('click', () => { region = c; location.hash = '#/' }).addTo(map) });
+  rows.forEach(v => { const ll = toLL(v.xy); if (ll) L.circleMarker(ll, { radius: 4, weight: 1, color: '#fff', fillColor: '#1c2a4a', fillOpacity: 1 }).addTo(map) });
 }
 
 /* 찾기 */
@@ -313,6 +321,7 @@ document.addEventListener('click', e => {
   else if (d.spot) { const s = getSpot(d.spot); if (s) place(s) }
   else if (d.log) logForm(getSpot(d.log)); else if (d.visit) visit(+d.visit); else if (d.edit) makeRally(d.edit);
   else if (d.region) { region = d.region; render() }
+  else if (d.regionGo) { region = d.regionGo; location.hash = '#/'; setTimeout(() => $('.rgrid')?.scrollIntoView({ block: 'start' }), 80) }
   else if ('sex' in d) { sex = d.sex; try { localStorage.setItem('bath-sex', JSON.stringify(sex)) } catch { } render(); $(`[data-sex="${sex}"]`)?.focus({ preventScroll: true }); toast(sex === 'f' ? '여탕 기준으로 바꿨어요' : sex === 'm' ? '남탕 기준으로 바꿨어요' : '고르지 않음으로 바꿨어요') }
   else if (d.copy) { const r = rallies().find(x => x.id === d.copy); if (r) { const id = 'my' + Date.now().toString(36); mine.custom.push({ id, t: r.t.slice(0, 20) + ' 내 판', c: INKS[mine.custom.length % 6], cover: r.cover, spots: r.spots.map(({ id, n, j, a, c, t, ll, m, note, km, osm }) => ({ id, n, j, a, c, t, ll, m, note, km, osm })) }); keep(); location.hash = '#/r/' + id; setTimeout(() => makeRally(id), 50) } }
   else if (d.bingo) { const a = bingoLines(new Set(mine.bingo)); flip(mine.bingo, +d.bingo); render(); if (bingoLines(new Set(mine.bingo)) > a) { toast('빙고 한 줄!'); confetti(60) } $(`[data-bingo="${d.bingo}"]`).focus({ preventScroll: true }) }

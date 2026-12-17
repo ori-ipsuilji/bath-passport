@@ -370,6 +370,8 @@ const SPOTS = {
 const MEN_ONLY = ['hokuo', 'karumaru', 'nikoh'];
 const WOMEN_ONLY = ['olympus'];
 const SWAP_F = { hokuo: 'thermaeyu', karumaru: 'laqua', nikoh: 'utatane' };
+// 나라 도장: [그림, 색]
+const NATION = { 한국: ['gate', '#e2452f'], 일본: ['fuji', '#b3261e'], 대만: ['lantern', '#1c7a57'], 핀란드: ['stove', '#2b5fa8'], 스웨덴: ['wave', '#2459b8'], 노르웨이: ['whale', '#34569a'], 아이슬란드: ['snow', '#0f7c86'], 독일: ['tower', '#c2571a'], 오스트리아: ['mountain', '#1c7a57'], 체코: ['drop', '#8b3f93'], 헝가리: ['crane', '#b0801f'], 이탈리아: ['sunset', '#1c7a57'], 영국: ['bucket', '#34569a'], 튀르키예: ['moon', '#b3261e'], 조지아: ['egg', '#8a3b12'], 모로코: ['plum', '#c2571a'], 미국: ['pine', '#2459b8'], 캐나다: ['leaf', '#e2452f'], 뉴질랜드: ['steam', '#0b7a99'] };
 const COUNTRIES = ['한국', '일본', '대만', '핀란드', '스웨덴', '노르웨이', '아이슬란드', '독일', '오스트리아', '체코', '헝가리', '이탈리아', '영국', '튀르키예', '조지아', '모로코', '미국', '캐나다', '뉴질랜드'];
 const RALLIES = [
   { id: 'korea', t: '한국 온천 열두 마을', s: '주말마다 한 곳씩, 기차와 버스로', c: '#e2452f', cover: 'hanok', k: '한국', list: ['onyang', 'yuseong', 'suanbo', 'deoksan', 'dogo', 'bugok', 'baegam', 'deokgu', 'cheoksan', 'dongnae', 'haeundae', 'seongmo'], gift: '온천 임금님' },
