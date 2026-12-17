@@ -6,14 +6,14 @@ const norm = s => String(s || '').toLowerCase().replace(/[\s;；·]/g, '');
 const keyOf = (c, n, a) => JSON.stringify([c, norm(n), norm(a)]);
 const toXY = (lat, lon) => [(lon - 122) * 30, (46 - lat) * 37];      // 예전 기록과 같은 좌표 형식
 const toLL = xy => xy ? [46 - xy[1] / 37, 122 + xy[0] / 30] : null;
-const km = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y) * 6371 };
+const km = (a, b) => { if (!a || !b) return 1e9; const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y) * 6371 };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const dot = d => d.slice(2).replace(/-/g, '.');
 
 /* 저장. 방문 기록은 예전 사이트와 같은 자리(IndexedDB)에 그대로 둡니다. */
 let db, rows = [], osm = [];
 const wishes = new Set(readLocal('bath-wishes-1', []));
-const mine = Object.assign({ custom: [], bingo: [], pack: [], drinks: {} }, readLocal('bath-v2', {}));
+const mine = Object.assign({ custom: [], bingo: [], pack: [], drinks: {}, places: [] }, readLocal('bath-v2', {}));
 function readLocal(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
 function keep() { try { localStorage.setItem('bath-v2', JSON.stringify(mine)); localStorage.setItem('bath-wishes-1', JSON.stringify([...wishes])) } catch { toast('저장 공간이 없어서 저장하지 못했어요') } }
 async function openDB() {
@@ -39,7 +39,8 @@ const fromOsm = p => ({ id: 'o' + keyOf(p[0] ? '일본' : '한국', p[1], p[2]),
 const fromVisit = v => ({ id: v.sid || 'v' + keyOf(v.c, v.p, v.a), n: v.p, a: v.a, c: v.c, t: Math.max(0, TYPES.indexOf(v.t)), ll: toLL(v.xy), osm: v.osm });
 const wishKey = s => keyOf(s.c, s.n, s.a);
 const motifOf = s => s.m || KINDMOTIF[s.t] || 'steam';
-const placeOfVisit = v => spot[v.sid] || fromVisit(v);
+const placeOfVisit = v => spot[v.sid] || mine.places.find(p => p.id === v.sid) || fromVisit(v);
+const ALLC = [...COUNTRIES, '그 밖의 나라'];
 function hits(v, s) {
   if (v.sid === s.id) return true;
   if (v.c !== s.c) return false;
@@ -135,13 +136,13 @@ ${Object.keys(by).sort().reverse().map(y => `<section><h2>${y}년 <small>${by[y]
 
 /* 찾기 */
 let found = [];
-const allPlaces = () => [...Object.values(spot), ...osm];
+const allPlaces = () => [...Object.values(spot), ...mine.places, ...osm];
 function search(q, f = {}) {
   const k = norm(q);
   return allPlaces().filter(s => (!f.c || f.c === '전체' || s.c === f.c) && (f.t == null || f.t < 0 || s.t === f.t) && (!f.w || wishes.has(wishKey(s))) && (!k || norm(s.n + (s.j || '') + s.a + (s.alias || '')).includes(k)));
 }
 function findView() {
-  return `<div class="wrap"><h1 class="ptitle">어디에 탕이 있을까?</h1><div class="finder"><label class="q">${icon('find')}<input id="fq" type="search" placeholder="도시나 이름 (부산, 교토, 草津)" aria-label="도시나 이름" value="${esc(find.q)}"></label><div class="chips">${['전체', ...COUNTRIES].map(x => `<button data-fc="${x}" aria-pressed="${find.c === x}">${x}</button>`).join('')}<span></span>${TYPES.map((x, i) => `<button data-ft="${i}" aria-pressed="${find.t === i}">${x}</button>`).join('')}<span></span><button data-fw aria-pressed="${!!find.w}">가고 싶은 곳</button></div></div><div class="split"><div id="map"></div><div><p id="cnt" class="fine" role="status"></p><ul id="res"></ul></div></div><p class="fine">지도에 등록된 자료라서 종류와 지역은 추정이에요. 목록에 없는 곳도 도장 찍기에서 직접 적을 수 있어요.</p></div>`;
+  return `<div class="wrap"><h1 class="ptitle">어디에 탕이 있을까?</h1><div class="finder"><label class="q">${icon('find')}<input id="fq" type="search" placeholder="도시나 이름 (부산, 교토, 草津)" aria-label="도시나 이름" value="${esc(find.q)}"></label><div class="chips">${['전체', ...COUNTRIES].map(x => `<button data-fc="${x}" aria-pressed="${find.c === x}">${x}</button>`).join('')}<span></span>${TYPES.map((x, i) => `<button data-ft="${i}" aria-pressed="${find.t === i}">${x}</button>`).join('')}<span></span><button data-fw aria-pressed="${!!find.w}">가고 싶은 곳</button></div></div><div class="split"><div id="map"></div><div><p id="cnt" class="fine" role="status"></p><ul id="res"></ul></div></div><div class="row mid"><button class="main" data-do="addPlace">${icon('plus')}지도에 없는 곳 추가하기</button></div><p class="fine">지도에 등록된 자료라서 종류와 지역은 추정이에요. 없는 곳은 직접 추가하면 지도와 목록에 같이 나와요.</p></div>`;
 }
 let layer;
 function findMap() {
@@ -152,18 +153,19 @@ function drawFound(fit) {
   found = search(find.q, find);
   if (map) {
     layer.clearLayers();
-    found.forEach(s => { const on = rows.length && s.id in spot && visitsOf(s).length; L.circleMarker(s.ll, { radius: s.id in spot ? 8 : 4, weight: s.id in spot ? 3 : 1, color: s.id in spot ? '#1c2a4a' : '#fff', fillColor: on ? '#1c7a57' : s.id in spot ? '#ffcf3f' : ['#2459b8', '#8a3b12', '#c2571a', '#e2452f'][s.t], fillOpacity: .95 }).on('click', () => place(s)).addTo(layer) });
-    if (fit && found.length) map.fitBounds(found.map(s => s.ll), { maxZoom: 13, padding: [30, 30], animate: false });
+    found.filter(s => s.mine && s.ll).forEach(s => L.marker(s.ll, { title: s.n, alt: s.n, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [36, 36], html: `<b class="mk mine" style="--c:#8b3f93"><svg viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">${MOTIF[motifOf(s)]}</svg></b>` }) }).on('click', () => place(s)).addTo(layer));
+    found.filter(s => !s.mine).forEach(s => { const on = rows.length && s.id in spot && visitsOf(s).length; L.circleMarker(s.ll, { radius: s.id in spot ? 8 : 4, weight: s.id in spot ? 3 : 1, color: s.id in spot ? '#1c2a4a' : '#fff', fillColor: on ? '#1c7a57' : s.id in spot ? '#ffcf3f' : ['#2459b8', '#8a3b12', '#c2571a', '#e2452f'][s.t], fillOpacity: .95 }).on('click', () => place(s)).addTo(layer) });
+    if (fit && found.some(s => s.ll)) map.fitBounds(found.filter(s => s.ll).map(s => s.ll), { maxZoom: 13, padding: [30, 30], animate: false });
   }
   listFound();
 }
 function listFound() {
   if (!$('#res')) return;
-  let l = found; if (map) { const b = map.getBounds(), c = map.getCenter(); l = found.filter(s => b.contains(s.ll)).sort((x, y) => (y.id in spot) - (x.id in spot) || km([c.lat, c.lng], x.ll) - km([c.lat, c.lng], y.ll)) }
+  let l = found; if (map) { const b = map.getBounds(), c = map.getCenter(); l = found.filter(s => !s.ll ? s.mine : b.contains(s.ll)).sort((x, y) => (!!y.mine - !!x.mine) || (y.id in spot) - (x.id in spot) || km([c.lat, c.lng], x.ll) - km([c.lat, c.lng], y.ll)) }
   $('#cnt').textContent = found.length ? `지도에 보이는 곳 ${l.length.toLocaleString()}곳${l.length > 40 ? ' 중 40곳' : ''}` : find.w ? '아직 담은 곳이 없어요. 장소에서 하트를 눌러 담아요.' : '찾는 곳이 없어요. 다른 이름으로 찾아봐요.';
   $('#res').innerHTML = l.slice(0, 40).map(row).join(''); l.slice(0, 40).forEach(s => picks[s.id] = s);
 }
-const row = s => `<li><button class="prow" data-spot="${esc(s.id)}"><svg class="mi" viewBox="0 0 60 60" style="color:${s.id in spot ? '#e2452f' : '#5a6b85'}" fill="currentColor" aria-hidden="true">${MOTIF[motifOf(s)]}</svg><span><b>${esc(s.n)}</b><small>${esc(s.a)} · ${TYPES[s.t]}${s.id in spot ? ' · 랠리' : ''}</small></span></button></li>`;
+const row = s => `<li><button class="prow" data-spot="${esc(s.id)}"><svg class="mi" viewBox="0 0 60 60" style="color:${s.mine ? '#8b3f93' : s.id in spot ? '#e2452f' : '#5a6b85'}" fill="currentColor" aria-hidden="true">${MOTIF[motifOf(s)]}</svg><span><b>${esc(s.n)}</b><small>${esc(s.a)} · ${TYPES[s.t]}${s.id in spot ? ' · 랠리' : ''}${s.mine ? ' · 내가 추가한 곳' : ''}</small></span></button></li>`;
 
 function readView() {
   return `<div class="wrap"><h1 class="ptitle">담그기 전에 읽어요</h1>${GUIDES.map((g, i) => `<article class="guide rv ${g.dark ? 'dark' : ''}" style="--c:${g.c}"><div><h2>${g.t}</h2>${cover(g.cover)}</div><dl>${g.b.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></article>`).join('')}
@@ -174,12 +176,12 @@ function readView() {
 const dlg = $('#dlg');
 function open(html, c = '#1c2a4a', cls = '') { dlg.className = cls; dlg.style.setProperty('--c', c); dlg.innerHTML = `<button class="ico close" data-do="close" aria-label="닫기">${icon('x')}</button>` + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0 }
 dlg.addEventListener('click', e => { if (e.target === dlg && !$('form', dlg)) dlg.close() });
-function getSpot(id) { return spot[id] || picks[id] || osm.find(s => s.id === id) || mine.custom.flatMap(r => r.spots).find(s => s.id === id) }
+function getSpot(id) { return spot[id] || picks[id] || mine.places.find(s => s.id === id) || osm.find(s => s.id === id) || mine.custom.flatMap(r => r.spots).find(s => s.id === id) }
 let cur;
 function place(s) {
   cur = s; picks[s.id] = s; const v = visitsOf(s), rs = rallies().filter(r => r.spots.some(x => x.id === s.id)), c = rs[0]?.c || '#1c2a4a', w = wishes.has(wishKey(s));
   open(`<div class="ptop"><i style="rotate:${tilt(s.n)}deg">${stampArt(s.n, motifOf(s), v[0] ? dot(v[0].d) : '')}</i></div><div class="pad"><h2>${esc(s.n)}</h2><p class="where">${s.j && s.j !== s.n ? `<span lang="ja">${esc(s.j)}</span> · ` : ''}${esc(s.a)} · ${TYPES[s.t]}</p>${s.men ? '<p class="warn">남성 전용이에요</p>' : ''}${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${rs.length ? `<p class="tags">${rs.map(r => `<a href="#/r/${esc(r.id)}" data-do="close" style="--c:${r.c}">${esc(r.t)}</a>`).join('')}</p>` : ''}
-<div class="row"><button class="main" data-do="stampHere">${icon('stamp')}${v.length ? '또 다녀왔어요' : '다녀왔어요'}</button><button data-do="wish" aria-pressed="${w}" class="wish">${icon('heart')}${w ? '담아 뒀어요' : '가고 싶어요'}</button><a class="btn" href="${gmap(s)}" target="_blank" rel="noopener">${icon('map')}구글 지도</a></div>
+<div class="row"><button class="main" data-do="stampHere">${icon('stamp')}${v.length ? '또 다녀왔어요' : '다녀왔어요'}</button><button data-do="wish" aria-pressed="${w}" class="wish">${icon('heart')}${w ? '담아 뒀어요' : '가고 싶어요'}</button><a class="btn" href="${gmap(s)}" target="_blank" rel="noopener">${icon('map')}구글 지도</a>${s.mine ? '<button data-do="editPlace">내 장소 고치기</button>' : ''}</div>
 ${v.length ? `<h3>다녀온 날</h3><ul class="log">${v.map(x => `<li><button data-visit="${rows.indexOf(x)}"><b>${dot(x.d)}</b><span>${esc(norm(x.p) === norm(s.n) ? x.m || '메모 없음' : x.p)}</span></button></li>`).join('')}</ul>` : ''}</div>`, c);
 }
 function pickPlace() {
@@ -187,7 +189,7 @@ function pickPlace() {
   const go = () => {
     const q = $('#pq').value.trim(), l = q ? search(q).slice(0, 30) : Object.values(spot).filter(s => wishes.has(wishKey(s))).concat(Object.values(spot).filter(s => !wishes.has(wishKey(s)))).slice(0, 12);
     l.forEach(s => picks[s.id] = s);
-    $('#pres').innerHTML = (q ? `<li><button class="prow own" data-do="stampOwn">${icon('plus')}<span><b>“${esc(q)}” 직접 적기</b><small>목록에 없어도 도장을 찍을 수 있어요</small></span></button></li>` : '') + l.map(s => row(s).replace('data-spot', 'data-log')).join('');
+    $('#pres').innerHTML = (q ? `<li><button class="prow own" data-do="stampOwn">${icon('plus')}<span><b>“${esc(q)}” 직접 추가하기</b><small>목록에 없으면 내 장소로 만들고 도장을 찍어요</small></span></button></li>` : '') + l.map(s => row(s).replace('data-spot', 'data-log')).join('');
   };
   $('#pq').oninput = go; go(); $('#pq').focus();
 }
@@ -195,7 +197,7 @@ let photo = '', busy = 0;
 function logForm(s, i = -1) {
   const v = i >= 0 ? rows[i] : {}; cur = s; photo = v.photo || ''; busy = 0;
   const own = i >= 0 || !s.n || !s.a, t = i >= 0 ? TYPES.indexOf(v.t) : s.t ?? 0;
-  open(`<form class="pad log" id="lf"><h2>${i >= 0 ? '기록 고치기' : esc(s.n || '도장 찍기')}</h2>${own ? `<label>이름<input name="p" required maxlength="60" value="${esc(v.p || s.n || '')}"></label><label>지역<input name="a" required maxlength="40" placeholder="부산, 교토" value="${esc(v.a || s.a || '')}"></label><div class="pair"><label>나라<select name="c">${COUNTRIES.map(x => `<option ${x === (v.c || s.c) ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>종류<select name="t">${TYPES.map((x, j) => `<option ${j === t ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>` : ''}
+  open(`<form class="pad log" id="lf"><h2>${i >= 0 ? '기록 고치기' : esc(s.n || '도장 찍기')}</h2>${own ? `<label>이름<input name="p" required maxlength="60" value="${esc(v.p || s.n || '')}"></label><label>지역<input name="a" required maxlength="40" placeholder="부산, 교토" value="${esc(v.a || s.a || '')}"></label><div class="pair"><label>나라<select name="c">${ALLC.map(x => `<option ${x === (v.c || s.c) ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>종류<select name="t">${TYPES.map((x, j) => `<option ${j === t ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>` : ''}
 <label>언제<input type="date" name="d" required max="${today()}" value="${v.d || today()}"></label>
 <label>한 줄 남기기<textarea name="m" rows="3" maxlength="500" placeholder="물이 어땠는지, 나와서 뭘 마셨는지">${esc(v.m || '')}</textarea></label>
 <div class="photo" id="ph"></div><input type="file" id="pf" accept="image/*" hidden>
@@ -237,6 +239,39 @@ async function postcard(v) {
   const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `목욕여권-${v.d}.png`; a.click();
 }
 
+/* 지도에 없는 내 장소 */
+const MNAME = { steam: '김', gate: '문', foot: '발', crane: '학', train: '기차', egg: '달걀', mountain: '산', leaf: '잎', pine: '소나무', lantern: '등불', wave: '파도', sunset: '노을', bucket: '바가지', cloud: '구름', milk: '우유병', bubble: '거품', fire: '불', moon: '달', tower: '탑', fuji: '눈 덮인 산', carp: '잉어', whale: '고래', drop: '물방울', stove: '사우나 난로', snow: '눈송이', demon: '도깨비', paddle: '나무 주걱', frog: '개구리', willow: '버드나무', gourd: '표주박', plum: '매화', sand: '모래찜질', yuzu: '유자', timer: '모래시계' };
+const middle = c => { const l = Object.values(spot).filter(s => s.c === c); return l.length ? [l.reduce((a, s) => a + s.ll[0], 0) / l.length, l.reduce((a, s) => a + s.ll[1], 0) / l.length] : null };
+let pmap;
+function placeForm(o = {}, stamp) {
+  const e = mine.places.find(p => p.id === o.id); let ll = e ? e.ll : null; const m = e ? e.m : 'steam', c0 = e ? e.c : find.c !== '전체' ? find.c : '한국';
+  dlg.pid = e?.id;
+  open(`<form class="pad log" id="plf"><h2>${e ? '내 장소 고치기' : '지도에 없는 곳 추가'}</h2><p class="fine">여기서 만든 곳은 찾기 지도와 목록에 나오고, 도장을 찍거나 내 랠리에 담을 수 있어요.</p>
+<label>이름<input name="n" required maxlength="60" value="${esc(o.n || '')}"></label><label>지역<input name="a" required maxlength="40" placeholder="도시나 동네" value="${esc(e?.a || '')}"></label>
+<div class="pair"><label>나라<select name="c">${ALLC.map(x => `<option ${x === c0 ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>종류<select name="t">${TYPES.map((x, j) => `<option value="${j}" ${j === (e?.t ?? 0) ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+<fieldset class="icons"><legend>도장 그림 고르기</legend>${Object.keys(MOTIF).map(k => `<label title="${MNAME[k] || ''}"><input type="radio" name="m" value="${k}" ${k === m ? 'checked' : ''} aria-label="${MNAME[k] || k}"><svg viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">${MOTIF[k]}</svg></label>`).join('')}</fieldset>
+<div class="ipre" id="ipre"></div>
+<fieldset class="where"><legend>위치</legend><p class="fine" id="llt"></p><div id="pmap" class="pmap"></div><div class="row"><button type="button" data-do="here">${icon('map')}지금 있는 곳</button><button type="button" class="quiet" data-do="noll">위치 빼기</button></div></fieldset>
+<label>한마디<textarea name="note" rows="2" maxlength="200" placeholder="어떤 곳인지 짧게">${esc(e?.note || '')}</textarea></label>
+<div class="row"><button class="main" type="submit">${stamp ? icon('stamp') + '저장하고 도장 찍기' : '저장'}</button>${e ? '<button type="button" class="quiet bad" data-do="delPlace">장소 지우기</button>' : ''}</div></form>`, '#8b3f93');
+  const f = $('#plf'), pre = () => { const k = f.m.value; $('#ipre').innerHTML = `<i>${stampArt(f.n.value.trim() || '내 장소', k, '', 1)}</i><span>고른 그림: <b>${MNAME[k] || k}</b></span>` };
+  f.oninput = e => { if (e.target.name === 'n' || e.target.name === 'm') pre() }; f.onchange = e => { if (e.target.name === 'm') pre(); if (e.target.name === 'c' && !ll && pmap) { const p = middle(f.c.value); pmap.setView(p || [30, 20], p ? 5 : 2) } }; pre();
+  let mk;
+  dlg.setLL = (p, z) => { ll = p; $('#llt').textContent = ll ? '핀을 꽂았어요. 옮기려면 지도의 다른 곳을 눌러요.' : '지도를 눌러 위치를 정해요. 몰라도 괜찮아요.'; if (!pmap) return; if (mk) { mk.remove(); mk = null } if (ll) { mk = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [36, 36], html: `<b class="mk mine on" style="--c:#8b3f93"><svg viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">${MOTIF[f.m.value]}</svg></b>` }) }).addTo(pmap); if (z) pmap.setView(ll, z) } };
+  if (window.L) {
+    pmap = L.map($('#pmap'), { scrollWheelZoom: false, zoomSnap: .5 }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(pmap);
+    const p = ll || middle(c0); pmap.setView(p || [30, 20], ll ? 14 : p ? 5 : 2); pmap.on('click', e => dlg.setLL([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)])); setTimeout(() => pmap?.invalidateSize(), 120);
+  } else $('#pmap').innerHTML = '<p class="fine">지도를 불러오지 못했어요. 위치 없이 저장해도 돼요.</p>';
+  dlg.setLL(ll);
+  f.onsubmit = ev => {
+    ev.preventDefault(); const g = k => f[k].value.trim();
+    const p = { id: e?.id || 'mp' + Date.now().toString(36), n: g('n'), a: g('a'), c: f.c.value, t: +f.t.value, m: f.m.value, ll, note: g('note'), mine: 1 };
+    if (!p.n || !p.a) return toast('이름과 지역을 적어 주세요');
+    const i = mine.places.findIndex(x => x.id === p.id); i < 0 ? mine.places.push(p) : mine.places[i] = p; keep();
+    if (stamp) logForm(p); else { dlg.close(); render(); place(p) } toast(e ? '고쳤어요' : '내 장소를 만들었어요');
+  };
+}
+
 /* 내 랠리 */
 const INKS = ['#e2452f', '#c2571a', '#1c7a57', '#0f7c86', '#2459b8', '#8b3f93'];
 let draft;
@@ -249,11 +284,14 @@ function makeRally(id) {
   $('#rf').onsubmit = e => { e.preventDefault(); if (!draft.spots.length) return toast('탕을 한 곳 이상 담아 주세요'); const f = new FormData(e.target); draft.t = f.get('t').trim(); if (!draft.t) return; draft.c = f.get('c'); const i = mine.custom.findIndex(r => r.id === draft.id); i < 0 ? mine.custom.push(draft) : mine.custom[i] = draft; keep(); dlg.close(); if (route()[1] === draft.id) render(); else location.hash = '#/r/' + draft.id };
 }
 
-dlg.addEventListener('close', () => { if (dlg.open) return; dlg.innerHTML = ''; if (newYuzu && !route()[0]) { scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); render() } if (!justId) return; const e = $(`.slot[data-spot="${CSS.escape(justId)}"]`); justId = ''; if (e) { e.classList.add('just'); e.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }) } });
+dlg.addEventListener('close', () => { if (dlg.open) return; if (pmap) { pmap.remove(); pmap = null } dlg.setLL = null; dlg.innerHTML = ''; if (newYuzu && !route()[0]) { scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); render() } if (!justId) return; const e = $(`.slot[data-spot="${CSS.escape(justId)}"]`); justId = ''; if (e) { e.classList.add('just'); e.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }) } });
 
 /* 누르기 */
 const DO = {
-  close: () => dlg.close(), stampNew: pickPlace, stampHere: () => logForm(cur), again: () => logForm(cur), stampOwn: () => logForm({ n: $('#pq').value.trim(), c: '한국', t: 0 }),
+  close: () => dlg.close(), stampNew: pickPlace, stampHere: () => logForm(cur), again: () => logForm(cur), stampOwn: () => placeForm({ n: $('#pq').value.trim() }, true), addPlace: () => placeForm({ n: find.q }), editPlace: () => placeForm(cur),
+  here: () => { if (!navigator.geolocation) return toast('이 브라우저는 위치를 알 수 없어요'); toast('위치를 찾고 있어요'); navigator.geolocation.getCurrentPosition(p => dlg.setLL?.([+p.coords.latitude.toFixed(5), +p.coords.longitude.toFixed(5)], 15), () => toast('위치를 알 수 없어요. 지도를 직접 눌러 주세요'), { timeout: 10000 }) },
+  noll: () => dlg.setLL?.(null),
+  delPlace: () => { if (!confirm('이 장소를 지울까요? 찍은 도장은 도장첩에 남아요.')) return; mine.places = mine.places.filter(p => p.id !== dlg.pid); keep(); dlg.close(); render(); toast('지웠어요') },
   today: () => { spinPick(); $('#today').classList.add('in'); $('#today').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' }) },
   night: () => { night = !isNight(); render() }, motion: () => setMotion(still()),
   reroll: () => spinPick(), makeRally: () => makeRally(),
@@ -282,11 +320,11 @@ let ft; document.addEventListener('input', e => { if (e.target.id === 'fq') { fi
 $('#bk').onchange = async e => {
   try {
     const o = JSON.parse(await e.target.files[0].text()), r = Array.isArray(o) ? o : o.rows;
-    if (!Array.isArray(r) || !r.every(v => v && COUNTRIES.includes(v.c) && TYPES.includes(v.t) && [v.p, v.a].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d$/.test(v.d) && (!v.photo || /^data:image\/jpeg;base64,[\w+/=]+$/.test(v.photo)))) throw 0;
+    if (!Array.isArray(r) || !r.every(v => v && ALLC.includes(v.c) && TYPES.includes(v.t) && [v.p, v.a].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d$/.test(v.d) && (!v.photo || /^data:image\/jpeg;base64,[\w+/=]+$/.test(v.photo)))) throw 0;
     const okSpot = s => s && typeof s.id === 'string' && typeof s.n === 'string' && TYPES[s.t];
     if (confirm(`지금 기록 ${rows.length}건을 백업 파일의 ${r.length}건으로 바꿀까요?`) && await commit(r)) {
       if (Array.isArray(o.wishes)) { wishes.clear(); o.wishes.filter(w => typeof w === 'string').forEach(w => wishes.add(w)) }
-      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)).map(c => ({ ...c, cover: COVERS[c.cover] ? c.cover : undefined })); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = (o.v2.pack || []).filter(Number.isInteger); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
+      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)).map(c => ({ ...c, cover: COVERS[c.cover] ? c.cover : undefined })); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = (o.v2.pack || []).filter(Number.isInteger); mine.places = (o.v2.places || []).filter(p => p && /^mp\w+$/.test(p.id) && typeof p.n === 'string' && typeof p.a === 'string' && ALLC.includes(p.c) && TYPES[p.t] && MOTIF[p.m] && (p.ll === null || (Array.isArray(p.ll) && p.ll.length === 2 && p.ll.every(Number.isFinite)))).map(({ id, n, a, c, t, m, ll, note }) => ({ id, n, a, c, t, m, ll, note: typeof note === 'string' ? note.slice(0, 200) : '', mine: 1 })); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
       keep(); render(); toast('백업을 불러왔어요');
     }
   } catch { toast('목욕여권 백업 파일이 아니에요') } e.target.value = '';
