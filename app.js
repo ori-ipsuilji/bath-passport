@@ -30,7 +30,10 @@ async function commit(next) {
 /* 장소와 랠리 */
 const ALIAS = { dongnae: ['허심청'], onyang: ['온양관광'], cheoksan: ['척산'], arima: ['아리마', '有馬'], hakone: ['하코네', '箱根'], beppu: ['벳푸', '別府'], dogojp: ['道後温泉'], yuseong: ['유성온천'] };
 const spot = {};
-for (const [id, s] of Object.entries(SPOTS)) spot[id] = { id, n: s[0], j: s[1], a: s[2], c: s[3], t: s[4], m: s[5], note: s[6], km: s[7], ll: [s[8], s[9]] };
+for (const [id, s] of Object.entries(SPOTS)) spot[id] = { id, n: s[0], j: s[1], a: s[2], c: s[3], t: s[4], m: s[5], note: s[6], km: s[7], ll: [s[8], s[9]], men: MEN_ONLY.includes(id) };
+let sex = readLocal('bath-sex', ''); if (!['', 'f', 'm'].includes(sex)) sex = '';
+const forMe = i => sex === 'f' && SWAP_F[i] ? SWAP_F[i] : i;
+const canGo = s => !(sex === 'f' && s.men);
 const clean = n => n.split(/[;；]/).pop().trim() || n;
 const fromOsm = p => ({ id: 'o' + keyOf(p[0] ? '일본' : '한국', p[1], p[2]), n: clean(p[1]), j: p[1], a: p[2], c: p[0] ? '일본' : '한국', t: p[3], ll: [p[5], p[4]], alias: p[6] || '', osm: 1 });
 const fromVisit = v => ({ id: v.sid || 'v' + keyOf(v.c, v.p, v.a), n: v.p, a: v.a, c: v.c, t: Math.max(0, TYPES.indexOf(v.t)), ll: toLL(v.xy), osm: v.osm });
@@ -45,7 +48,7 @@ function hits(v, s) {
   return same || (ALIAS[s.id] || []).some(k => (p + norm(v.a)).includes(norm(k)));
 }
 const visitsOf = s => rows.filter(v => hits(v, s)).sort((a, b) => b.d.localeCompare(a.d));
-const rallies = () => [...RALLIES.map(r => ({ ...r, spots: r.list.map(i => spot[i]) })), ...mine.custom.map(r => ({ ...r, own: 1, cover: r.cover || 'mine', k: '내 랠리', s: '내가 만든 랠리' }))];
+const rallies = () => [...RALLIES.map(r => ({ ...r, spots: r.list.map(i => spot[forMe(i)]), swapped: sex === 'f' && r.list.some(i => SWAP_F[i]), menIn: r.list.some(i => spot[i].men) })), ...mine.custom.map(r => ({ ...r, own: 1, cover: r.cover || 'mine', k: '내 랠리', s: '내가 만든 랠리' }))];
 const doneOf = r => r.spots.filter(s => rows.some(v => hits(v, s))).length;
 const colorOf = v => (rallies().find(r => r.spots.some(s => hits(v, s))) || {}).c || ['#2459b8', '#8a3b12', '#c2571a', '#0f7c86'][Math.max(0, TYPES.indexOf(v.t))];
 const gmap = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.id in spot || !s.ll ? (s.j || s.n) + ' ' + (s.id in spot ? s.a.split(' ')[0] : s.a) : s.ll.join(','));
@@ -55,7 +58,7 @@ const tilt = s => (hash(s) % 17) - 8;
 const TABS = [['', '랠리', 'stamp'], ['book', '도장첩', 'book'], ['find', '찾기', 'find'], ['play', '놀이', 'play'], ['read', '읽을거리', 'read']];
 let region = '전체', map, picks = {}, find = { q: '', c: '전체', t: -1, w: 0 }, todayPick = hash(today());
 let pickC = readLocal('bath-pickc', '전체'); if (!['전체', ...COUNTRIES].includes(pickC)) pickC = '전체';
-const pickIds = () => { const a = Object.keys(spot), f = a.filter(id => pickC === '전체' || spot[id].c === pickC); return f.length ? f : a };
+const pickIds = () => { const a = Object.keys(spot), f = a.filter(id => (pickC === '전체' || spot[id].c === pickC) && canGo(spot[id])); return f.length ? f : a };
 const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
 let night = null, newYuzu = false, justId = '';
 const isNight = () => night ?? (new Date().getHours() >= 18 || new Date().getHours() < 6);
@@ -87,6 +90,7 @@ function homeView() {
 <div class="wrap"><dl class="score"><div><dt>찍은 도장</dt><dd>${rows.length}</dd></div><div><dt>완주한 랠리</dt><dd>${won}<small>/${all.length}</small></dd></div><div><dt>탕에 띄운 유자</dt><dd>${Math.min(rows.length, 18)}<small>도장 하나에 하나씩</small></dd></div></dl>
 ${active ? `<a class="cont" href="#/r/${esc(active.id)}" style="--c:${active.c}"><span>이어서 채우기</span><b>${esc(active.t)}</b><i>${active.spots.length - doneOf(active)}칸 남았어요</i></a>` : ''}
 <section><div class="head"><h2>어느 판부터 채울까?</h2><div class="chips">${['전체', ...COUNTRIES, '내 랠리'].map(x => `<button data-region="${x}" aria-pressed="${x === region}">${x}</button>`).join('')}</div></div>
+<div class="sexpick" role="group" aria-label="들어가는 탕"><span>어느 탕에 들어가요?</span>${[['f', '여탕'], ['m', '남탕'], ['', '안 고를래요']].map(([k, t]) => `<button data-sex="${k}" aria-pressed="${sex === k}">${t}</button>`).join('')}<small>${sex === 'f' ? '남성 전용인 곳은 여성도 갈 수 있는 곳으로 바꿔서 보여 줘요.' : sex === 'm' ? '모든 곳을 그대로 보여 줘요.' : '여탕을 고르면 남성 전용인 곳을 빼고 보여 줘요.'}</small></div>
 <div class="rgrid">${list.map(card).join('')}<button class="rcard make rv" data-do="makeRally">${cover('mine')}<div><h3>내 랠리 만들기</h3><p>이름을 짓고 가고 싶은 탕을 담으면<br>나만의 도장판이 나와요.</p></div></button></div></section></div>${belt()}<div class="wrap">
 <section class="today rv" id="today"><div class="tstamp" style="color:${r0.c}">${stampArt(t.n, motifOf(t), '?')}</div><div><h2>오늘 뽑은 한 탕</h2><div class="chips pickc" role="group" aria-label="뽑을 나라">${['전체', ...COUNTRIES].map(x => `<button data-pickc="${x}" aria-pressed="${x === pickC}">${x}</button>`).join('')}</div><h3>${esc(t.n)}</h3><p class="where">${esc(t.a)} · ${TYPES[t.t]}</p><p>${esc(t.note)}</p><div class="row"><button class="main" data-spot="${t.id}">자세히 보기</button><button data-do="reroll">${icon('dice')}다시 뽑기</button></div></div></section>
 ${calendar()}<section class="bingo rv"><div><h2>혼자 목욕 빙고</h2><p>장소와 상관없이, 해 본 일을 눌러요.</p><strong>${lines}줄</strong><p>${bingo.size}칸 채웠어요</p></div><div class="bgrid">${BINGO.map((b, i) => `<button data-bingo="${i}" aria-pressed="${bingo.has(i)}"><span>${b}</span>${bingo.has(i) ? `<i style="rotate:${tilt(b)}deg">${stampArt('해냈다', ['plum', 'milk', 'drop', 'egg'][i % 4], '', 1)}</i>` : ''}</button>`).join('')}</div></section></div>`;
@@ -99,9 +103,11 @@ function slot(s, i) {
 }
 function rallyView(id) {
   const r = rallies().find(r => r.id === id); if (!r) return '<div class="wrap none"><h2>없는 랠리예요</h2><a class="btn main" href="#/">랠리 보러 가기</a></div>';
-  const d = doneOf(r), n = r.spots.length, next = r.spots.find(s => !visitsOf(s).length);
+  const d = doneOf(r), n = r.spots.length, next = r.spots.find(s => !visitsOf(s).length && canGo(s));
   return `<section class="rtop" style="--c:${r.c}">${cover(r.cover)}<div class="wrap"><a class="btn" href="#/">${icon('back')}랠리 목록</a><div><h1>${esc(r.t)}</h1><p>${esc(r.s)}</p></div></div></section>
 <div class="wrap" style="--c:${r.c}"><div class="sheet"><header><strong>${d}<small>/${n}</small></strong><p>${!n ? '아직 담은 곳이 없어요' : d === n ? `완주했어요! 칭호 <b>${esc(r.gift || r.t + ' 완주자')}</b>` : d ? `${n - d}칸 남았어요. 다 채우면 칭호 <b>${esc(r.gift || r.t + ' 완주자')}</b>` : '빈칸을 누르면 어떤 곳인지 볼 수 있어요'}</p>${r.own ? `<button data-edit="${esc(r.id)}">랠리 고치기</button>` : ''}</header><div class="slots" style="--n:${n === 7 ? 7 : n === 8 || n === 4 ? 4 : 6}">${r.spots.map(slot).join('')}</div></div>
+${r.swapped ? '<p class="notice">남성 전용인 칸은 여성도 갈 수 있는 곳으로 바꿨어요. 원래 칸을 보려면 첫 화면에서 탕 고르기를 바꿔요.</p>' : r.menIn && sex !== 'm' ? '<p class="notice">남성 전용인 곳이 들어 있어요. 첫 화면에서 <b>여탕</b>을 고르면 여성도 갈 수 있는 곳으로 바뀌어요.</p>' : ''}
+${!r.own ? `<div class="row mid"><button data-copy="${esc(r.id)}">${icon('plus')}이 랠리를 내 랠리로 가져와 칸 바꾸기</button></div>` : ''}
 ${next ? `<button class="next" data-spot="${esc(next.id)}"><span>다음은 여기 어때요?</span><b>${esc(next.n)}</b><i>${esc(next.note || next.a)}</i></button>` : ''}
 ${n ? '<div id="map" class="rmap"></div>' : ''}<p class="fine">마을 단위 칸은 그 동네 어느 탕에 가도 찍혀요. 쉬는 날이나 폐업이 있을 수 있으니 가기 전에 영업 여부를 꼭 확인해요.</p></div>`;
 }
@@ -172,7 +178,7 @@ function getSpot(id) { return spot[id] || picks[id] || osm.find(s => s.id === id
 let cur;
 function place(s) {
   cur = s; picks[s.id] = s; const v = visitsOf(s), rs = rallies().filter(r => r.spots.some(x => x.id === s.id)), c = rs[0]?.c || '#1c2a4a', w = wishes.has(wishKey(s));
-  open(`<div class="ptop"><i style="rotate:${tilt(s.n)}deg">${stampArt(s.n, motifOf(s), v[0] ? dot(v[0].d) : '')}</i></div><div class="pad"><h2>${esc(s.n)}</h2><p class="where">${s.j && s.j !== s.n ? `<span lang="ja">${esc(s.j)}</span> · ` : ''}${esc(s.a)} · ${TYPES[s.t]}</p>${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${rs.length ? `<p class="tags">${rs.map(r => `<a href="#/r/${esc(r.id)}" data-do="close" style="--c:${r.c}">${esc(r.t)}</a>`).join('')}</p>` : ''}
+  open(`<div class="ptop"><i style="rotate:${tilt(s.n)}deg">${stampArt(s.n, motifOf(s), v[0] ? dot(v[0].d) : '')}</i></div><div class="pad"><h2>${esc(s.n)}</h2><p class="where">${s.j && s.j !== s.n ? `<span lang="ja">${esc(s.j)}</span> · ` : ''}${esc(s.a)} · ${TYPES[s.t]}</p>${s.men ? '<p class="warn">남성 전용이에요</p>' : ''}${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${rs.length ? `<p class="tags">${rs.map(r => `<a href="#/r/${esc(r.id)}" data-do="close" style="--c:${r.c}">${esc(r.t)}</a>`).join('')}</p>` : ''}
 <div class="row"><button class="main" data-do="stampHere">${icon('stamp')}${v.length ? '또 다녀왔어요' : '다녀왔어요'}</button><button data-do="wish" aria-pressed="${w}" class="wish">${icon('heart')}${w ? '담아 뒀어요' : '가고 싶어요'}</button><a class="btn" href="${gmap(s)}" target="_blank" rel="noopener">${icon('map')}구글 지도</a></div>
 ${v.length ? `<h3>다녀온 날</h3><ul class="log">${v.map(x => `<li><button data-visit="${rows.indexOf(x)}"><b>${dot(x.d)}</b><span>${esc(norm(x.p) === norm(s.n) ? x.m || '메모 없음' : x.p)}</span></button></li>`).join('')}</ul>` : ''}</div>`, c);
 }
@@ -264,6 +270,8 @@ document.addEventListener('click', e => {
   else if (d.spot) { const s = getSpot(d.spot); if (s) place(s) }
   else if (d.log) logForm(getSpot(d.log)); else if (d.visit) visit(+d.visit); else if (d.edit) makeRally(d.edit);
   else if (d.region) { region = d.region; render() }
+  else if ('sex' in d) { sex = d.sex; try { localStorage.setItem('bath-sex', JSON.stringify(sex)) } catch { } render(); $(`[data-sex="${sex}"]`)?.focus({ preventScroll: true }); toast(sex === 'f' ? '여탕 기준으로 바꿨어요' : sex === 'm' ? '남탕 기준으로 바꿨어요' : '고르지 않음으로 바꿨어요') }
+  else if (d.copy) { const r = rallies().find(x => x.id === d.copy); if (r) { const id = 'my' + Date.now().toString(36); mine.custom.push({ id, t: r.t.slice(0, 20) + ' 내 판', c: INKS[mine.custom.length % 6], cover: r.cover, spots: r.spots.map(({ id, n, j, a, c, t, ll, m, note, km, osm }) => ({ id, n, j, a, c, t, ll, m, note, km, osm })) }); keep(); location.hash = '#/r/' + id; setTimeout(() => makeRally(id), 50) } }
   else if (d.bingo) { const a = bingoLines(new Set(mine.bingo)); flip(mine.bingo, +d.bingo); render(); if (bingoLines(new Set(mine.bingo)) > a) { toast('빙고 한 줄!'); confetti(60) } $(`[data-bingo="${d.bingo}"]`).focus({ preventScroll: true }) }
   else if (d.pack) { flip(mine.pack, +d.pack); render(); $(`[data-pack="${d.pack}"]`).focus({ preventScroll: true }) }
   else if (d.add) { const { id, n, j, a, c, t, ll, m, note, km, osm } = getSpot(d.add); draft.spots.push({ id, n, j, a, c, t, ll, m, note, km, osm }); dlg.redraw() }
@@ -278,7 +286,7 @@ $('#bk').onchange = async e => {
     const okSpot = s => s && typeof s.id === 'string' && typeof s.n === 'string' && TYPES[s.t];
     if (confirm(`지금 기록 ${rows.length}건을 백업 파일의 ${r.length}건으로 바꿀까요?`) && await commit(r)) {
       if (Array.isArray(o.wishes)) { wishes.clear(); o.wishes.filter(w => typeof w === 'string').forEach(w => wishes.add(w)) }
-      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = (o.v2.pack || []).filter(Number.isInteger); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
+      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)).map(c => ({ ...c, cover: COVERS[c.cover] ? c.cover : undefined })); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = (o.v2.pack || []).filter(Number.isInteger); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
       keep(); render(); toast('백업을 불러왔어요');
     }
   } catch { toast('목욕여권 백업 파일이 아니에요') } e.target.value = '';
