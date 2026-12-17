@@ -197,3 +197,4 @@ dialog[open]{animation:dl .32s cubic-bezier(.2,1.2,.4,1)}dialog[open]::backdrop{
 .rcard{content-visibility:auto;contain-intrinsic-size:auto 290px}.belt{content-visibility:auto;contain-intrinsic-size:auto 164px}
 body{overflow-x:clip}.paper i{animation:inkin .58s step-end backwards}
 @media(max-width:820px){.hero .row{flex-wrap:nowrap;gap:7px}.hero .row button{padding-inline:13px;white-space:nowrap}.hero .row .nt{flex:none;padding:0}}
+.today .pickc{margin:12px 0 8px;gap:6px}.today .pickc button{min-height:38px;padding:4px 13px;background:#eef5f4}.today .pickc [aria-pressed=true]{background:var(--ink);color:#fff}

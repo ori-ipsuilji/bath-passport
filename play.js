@@ -142,7 +142,7 @@ function heroTap(e) {
   c.classList.remove('hop'); void c.getBoundingClientRect(); c.classList.add('hop');
 }
 let spinning; function spinPick() {
-  const ids = Object.keys(spot), n = ids.length; todayPick = (todayPick + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  const ids = pickIds(), n = ids.length; todayPick = n > 1 ? (todayPick + 1 + Math.floor(Math.random() * (n - 1))) % n : 0;
   if (still()) return render(); if (spinning) return; spinning = true; let i = 0; const all = rallies();
   (function go() {
     const box = $('#today'); if (!box) { spinning = false; return } const last = i === 15, s = spot[ids[last ? todayPick : Math.floor(Math.random() * n)]], st = $('.tstamp', box);
@@ -153,7 +153,8 @@ let spinning; function spinPick() {
 document.addEventListener('click', e => {
   if (e.target.closest('.heroart')) heroTap(e);
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
-  if (d.set) { const [k, v] = d.set.split(':'); set[k] = +v; drawTimer(); $(`[data-set="${d.set}"]`).focus({ preventScroll: true }) }
+  if (d.pickc) { pickC = d.pickc; try { localStorage.setItem('bath-pickc', JSON.stringify(pickC)) } catch { } $$('[data-pickc]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pickc === pickC)); spinPick() }
+  else if (d.set) { const [k, v] = d.set.split(':'); set[k] = +v; drawTimer(); $(`[data-set="${d.set}"]`).focus({ preventScroll: true }) }
   else if (d.t) timerDo(d.t);
   else if (d.q) { if (d.q === 'start') quiz = { i: 0, a: [] }; else { quiz.a.push(+d.q); quiz.i++ } $('#quiz').innerHTML = quizView(); $('#quiz button, #quiz a')?.focus({ preventScroll: true }); if (quiz.i === QUIZ.length) confetti(50) }
   else if (d.drink || d.undrink) {

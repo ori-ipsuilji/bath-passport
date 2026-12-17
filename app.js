@@ -54,6 +54,8 @@ const tilt = s => (hash(s) % 17) - 8;
 /* 화면 틀 */
 const TABS = [['', '랠리', 'stamp'], ['book', '도장첩', 'book'], ['find', '찾기', 'find'], ['play', '놀이', 'play'], ['read', '읽을거리', 'read']];
 let region = '전체', map, picks = {}, find = { q: '', c: '전체', t: -1, w: 0 }, todayPick = hash(today());
+let pickC = readLocal('bath-pickc', '전체'); if (!['전체', ...COUNTRIES].includes(pickC)) pickC = '전체';
+const pickIds = () => { const a = Object.keys(spot), f = a.filter(id => pickC === '전체' || spot[id].c === pickC); return f.length ? f : a };
 const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
 let night = null, newYuzu = false, justId = '';
 const isNight = () => night ?? (new Date().getHours() >= 18 || new Date().getHours() < 6);
@@ -78,15 +80,15 @@ function card(r) {
 function homeView() {
   const all = rallies(), list = all.filter(r => region === '전체' || (region === '내 랠리' ? r.own : r.k.includes(region)));
   const active = all.filter(r => { const d = doneOf(r); return d && d < r.spots.length }).sort((a, b) => doneOf(b) / b.spots.length - doneOf(a) / a.spots.length)[0];
-  const ids = Object.keys(spot), t = spot[ids[todayPick % ids.length]], r0 = all.find(r => r.spots.includes(t));
+  const ids = pickIds(), t = spot[ids[todayPick % ids.length]], r0 = all.find(r => r.spots.includes(t));
   const won = all.filter(r => r.spots.length && doneOf(r) === r.spots.length).length;
   const bingo = new Set(mine.bingo), lines = bingoLines(bingo);
   return `<section class="hero">${heroArt(rows.length, newYuzu)}${season()}<div class="wrap"><h1>오늘은<br>어디서 담글까?</h1><p>혼자 다니는 목욕 여행 스탬프랠리.<br>다녀온 탕마다 도장을 찍고 한 판씩 채워요.</p><div class="row"><button class="main" data-do="stampNew">${icon('stamp')}도장 찍기</button><button data-do="today">${icon('dice')}아무 데나 뽑기</button><button data-do="night" class="nt" aria-label="${isNight() ? '낮으로 바꾸기' : '밤으로 바꾸기'}">${icon('night')}</button></div>${still() && !motionSaved() ? '<button class="wakeup" data-do="motion">지금은 그림이 멈춰 있어요. <b>움직임 켜기</b></button>' : ''}</div></section>
 <div class="wrap"><dl class="score"><div><dt>찍은 도장</dt><dd>${rows.length}</dd></div><div><dt>완주한 랠리</dt><dd>${won}<small>/${all.length}</small></dd></div><div><dt>탕에 띄운 유자</dt><dd>${Math.min(rows.length, 18)}<small>도장 하나에 하나씩</small></dd></div></dl>
 ${active ? `<a class="cont" href="#/r/${esc(active.id)}" style="--c:${active.c}"><span>이어서 채우기</span><b>${esc(active.t)}</b><i>${active.spots.length - doneOf(active)}칸 남았어요</i></a>` : ''}
-<section><div class="head"><h2>어느 판부터 채울까?</h2><div class="chips">${['전체', '한국', '일본', '내 랠리'].map(x => `<button data-region="${x}" aria-pressed="${x === region}">${x}</button>`).join('')}</div></div>
+<section><div class="head"><h2>어느 판부터 채울까?</h2><div class="chips">${['전체', ...COUNTRIES, '내 랠리'].map(x => `<button data-region="${x}" aria-pressed="${x === region}">${x}</button>`).join('')}</div></div>
 <div class="rgrid">${list.map(card).join('')}<button class="rcard make rv" data-do="makeRally">${cover('mine')}<div><h3>내 랠리 만들기</h3><p>이름을 짓고 가고 싶은 탕을 담으면<br>나만의 도장판이 나와요.</p></div></button></div></section></div>${belt()}<div class="wrap">
-<section class="today rv" id="today"><div class="tstamp" style="color:${r0.c}">${stampArt(t.n, motifOf(t), '?')}</div><div><h2>오늘 뽑은 한 탕</h2><h3>${esc(t.n)}</h3><p class="where">${esc(t.a)} · ${TYPES[t.t]}</p><p>${esc(t.note)}</p><div class="row"><button class="main" data-spot="${t.id}">자세히 보기</button><button data-do="reroll">${icon('dice')}다시 뽑기</button></div></div></section>
+<section class="today rv" id="today"><div class="tstamp" style="color:${r0.c}">${stampArt(t.n, motifOf(t), '?')}</div><div><h2>오늘 뽑은 한 탕</h2><div class="chips pickc" role="group" aria-label="뽑을 나라">${['전체', ...COUNTRIES].map(x => `<button data-pickc="${x}" aria-pressed="${x === pickC}">${x}</button>`).join('')}</div><h3>${esc(t.n)}</h3><p class="where">${esc(t.a)} · ${TYPES[t.t]}</p><p>${esc(t.note)}</p><div class="row"><button class="main" data-spot="${t.id}">자세히 보기</button><button data-do="reroll">${icon('dice')}다시 뽑기</button></div></div></section>
 ${calendar()}<section class="bingo rv"><div><h2>혼자 목욕 빙고</h2><p>장소와 상관없이, 해 본 일을 눌러요.</p><strong>${lines}줄</strong><p>${bingo.size}칸 채웠어요</p></div><div class="bgrid">${BINGO.map((b, i) => `<button data-bingo="${i}" aria-pressed="${bingo.has(i)}"><span>${b}</span>${bingo.has(i) ? `<i style="rotate:${tilt(b)}deg">${stampArt('해냈다', ['plum', 'milk', 'drop', 'egg'][i % 4], '', 1)}</i>` : ''}</button>`).join('')}</div></section></div>`;
 }
 function bingoLines(s) { let n = 0; for (let i = 0; i < 4; i++) { n += [0, 1, 2, 3].every(j => s.has(i * 4 + j)); n += [0, 1, 2, 3].every(j => s.has(j * 4 + i)) } n += [0, 5, 10, 15].every(i => s.has(i)); n += [3, 6, 9, 12].every(i => s.has(i)); return n }
@@ -118,9 +120,9 @@ function rallyMap(id) {
 function bookView() {
   const by = {}; rows.map((v, i) => [v, i]).sort((a, b) => b[0].d.localeCompare(a[0].d)).forEach(x => (by[x[0].d.slice(0, 4)] ||= []).push(x));
   const all = rallies(), won = all.filter(r => r.spots.length && doneOf(r) === r.spots.length), n = k => rows.filter(v => v.t === k).length;
-  const uniq = new Set(rows.map(v => keyOf(v.c, v.p, v.a))).size, jp = rows.filter(v => v.c === '일본').length;
+  const uniq = new Set(rows.map(v => keyOf(v.c, v.p, v.a))).size, byC = COUNTRIES.map(c => [c, rows.filter(v => v.c === c).length]).filter(([c, k], i) => i < 2 || k);
   if (!rows.length) return `<div class="wrap"><div class="none"><div class="blank">${['plum', 'steam', 'milk'].map((m, i) => `<i style="color:${['#e2452f', '#2459b8', '#1c7a57'][i]};rotate:${[-9, 5, 11][i]}deg">${stampArt(['첫 탕', '단골', '완주'][i], m, '')}</i>`).join('')}</div><h1>도장첩이 아직 비어 있어요</h1><p>예전에 다녀온 곳도 날짜를 바꿔서 찍을 수 있어요.</p><button class="main" data-do="stampNew">${icon('stamp')}첫 도장 찍기</button></div></div>`;
-  return `<div class="wrap"><section class="pass"><div><h1>내 도장첩</h1><p>${uniq}곳에서 ${rows.length}번 담갔어요</p></div>${levelBar(rows.length)}<dl>${[['한국', rows.length - jp], ['일본', jp], ...TYPES.map(t => [t, n(t)])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
+  return `<div class="wrap"><section class="pass"><div><h1>내 도장첩</h1><p>${uniq}곳에서 ${rows.length}번 담갔어요</p></div>${levelBar(rows.length)}<dl>${[...byC, ...TYPES.map(t => [t, n(t)])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
 ${won.length ? `<section><h2>모은 칭호</h2><ul class="titles">${won.map(r => `<li style="--c:${r.c}">${esc(r.gift || r.t + ' 완주자')}<small>${esc(r.t)}</small></li>`).join('')}</ul></section>` : ''}
 ${Object.keys(by).sort().reverse().map(y => `<section><h2>${y}년 <small>${by[y].length}번</small></h2><div class="pages">${by[y].map(([v, i]) => `<button class="vis rv" data-visit="${i}">${v.photo ? `<img src="${esc(v.photo)}" alt="" loading="lazy">` : ''}<i style="color:${colorOf(v)};rotate:${tilt(v.p + v.d)}deg">${stampArt(clean(v.p), motifOf(placeOfVisit(v)), dot(v.d))}</i><strong>${esc(v.p)}</strong><small>${esc(v.a)}</small>${v.m ? `<span>${esc(v.m)}</span>` : ''}</button>`).join('')}</div></section>`).join('')}<div class="row mid"><button class="main" data-do="stampNew">${icon('stamp')}도장 찍기</button></div></div>`;
 }
@@ -133,7 +135,7 @@ function search(q, f = {}) {
   return allPlaces().filter(s => (!f.c || f.c === '전체' || s.c === f.c) && (f.t == null || f.t < 0 || s.t === f.t) && (!f.w || wishes.has(wishKey(s))) && (!k || norm(s.n + (s.j || '') + s.a + (s.alias || '')).includes(k)));
 }
 function findView() {
-  return `<div class="wrap"><h1 class="ptitle">어디에 탕이 있을까?</h1><div class="finder"><label class="q">${icon('find')}<input id="fq" type="search" placeholder="도시나 이름 (부산, 교토, 草津)" aria-label="도시나 이름" value="${esc(find.q)}"></label><div class="chips">${['전체', '한국', '일본'].map(x => `<button data-fc="${x}" aria-pressed="${find.c === x}">${x}</button>`).join('')}<span></span>${TYPES.map((x, i) => `<button data-ft="${i}" aria-pressed="${find.t === i}">${x}</button>`).join('')}<span></span><button data-fw aria-pressed="${!!find.w}">가고 싶은 곳</button></div></div><div class="split"><div id="map"></div><div><p id="cnt" class="fine" role="status"></p><ul id="res"></ul></div></div><p class="fine">지도에 등록된 자료라서 종류와 지역은 추정이에요. 목록에 없는 곳도 도장 찍기에서 직접 적을 수 있어요.</p></div>`;
+  return `<div class="wrap"><h1 class="ptitle">어디에 탕이 있을까?</h1><div class="finder"><label class="q">${icon('find')}<input id="fq" type="search" placeholder="도시나 이름 (부산, 교토, 草津)" aria-label="도시나 이름" value="${esc(find.q)}"></label><div class="chips">${['전체', ...COUNTRIES].map(x => `<button data-fc="${x}" aria-pressed="${find.c === x}">${x}</button>`).join('')}<span></span>${TYPES.map((x, i) => `<button data-ft="${i}" aria-pressed="${find.t === i}">${x}</button>`).join('')}<span></span><button data-fw aria-pressed="${!!find.w}">가고 싶은 곳</button></div></div><div class="split"><div id="map"></div><div><p id="cnt" class="fine" role="status"></p><ul id="res"></ul></div></div><p class="fine">지도에 등록된 자료라서 종류와 지역은 추정이에요. 목록에 없는 곳도 도장 찍기에서 직접 적을 수 있어요.</p></div>`;
 }
 let layer;
 function findMap() {
@@ -187,7 +189,7 @@ let photo = '', busy = 0;
 function logForm(s, i = -1) {
   const v = i >= 0 ? rows[i] : {}; cur = s; photo = v.photo || ''; busy = 0;
   const own = i >= 0 || !s.n || !s.a, t = i >= 0 ? TYPES.indexOf(v.t) : s.t ?? 0;
-  open(`<form class="pad log" id="lf"><h2>${i >= 0 ? '기록 고치기' : esc(s.n || '도장 찍기')}</h2>${own ? `<label>이름<input name="p" required maxlength="60" value="${esc(v.p || s.n || '')}"></label><label>지역<input name="a" required maxlength="40" placeholder="부산, 교토" value="${esc(v.a || s.a || '')}"></label><div class="pair"><label>나라<select name="c">${['한국', '일본'].map(x => `<option ${x === (v.c || s.c) ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>종류<select name="t">${TYPES.map((x, j) => `<option ${j === t ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>` : ''}
+  open(`<form class="pad log" id="lf"><h2>${i >= 0 ? '기록 고치기' : esc(s.n || '도장 찍기')}</h2>${own ? `<label>이름<input name="p" required maxlength="60" value="${esc(v.p || s.n || '')}"></label><label>지역<input name="a" required maxlength="40" placeholder="부산, 교토" value="${esc(v.a || s.a || '')}"></label><div class="pair"><label>나라<select name="c">${COUNTRIES.map(x => `<option ${x === (v.c || s.c) ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>종류<select name="t">${TYPES.map((x, j) => `<option ${j === t ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>` : ''}
 <label>언제<input type="date" name="d" required max="${today()}" value="${v.d || today()}"></label>
 <label>한 줄 남기기<textarea name="m" rows="3" maxlength="500" placeholder="물이 어땠는지, 나와서 뭘 마셨는지">${esc(v.m || '')}</textarea></label>
 <div class="photo" id="ph"></div><input type="file" id="pf" accept="image/*" hidden>
@@ -272,7 +274,7 @@ let ft; document.addEventListener('input', e => { if (e.target.id === 'fq') { fi
 $('#bk').onchange = async e => {
   try {
     const o = JSON.parse(await e.target.files[0].text()), r = Array.isArray(o) ? o : o.rows;
-    if (!Array.isArray(r) || !r.every(v => v && ['한국', '일본'].includes(v.c) && TYPES.includes(v.t) && [v.p, v.a].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d$/.test(v.d) && (!v.photo || /^data:image\/jpeg;base64,[\w+/=]+$/.test(v.photo)))) throw 0;
+    if (!Array.isArray(r) || !r.every(v => v && COUNTRIES.includes(v.c) && TYPES.includes(v.t) && [v.p, v.a].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d$/.test(v.d) && (!v.photo || /^data:image\/jpeg;base64,[\w+/=]+$/.test(v.photo)))) throw 0;
     const okSpot = s => s && typeof s.id === 'string' && typeof s.n === 'string' && TYPES[s.t];
     if (confirm(`지금 기록 ${rows.length}건을 백업 파일의 ${r.length}건으로 바꿀까요?`) && await commit(r)) {
       if (Array.isArray(o.wishes)) { wishes.clear(); o.wishes.filter(w => typeof w === 'string').forEach(w => wishes.add(w)) }
