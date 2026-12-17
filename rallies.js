@@ -200,12 +200,177 @@ const SPOTS = {
   miette: ['미에트 핫 스프링스', 'Miette Hot Springs', '앨버타 재스퍼', '캐나다', 3, 'pine', '로키에서 가장 뜨거운 온천이에요. 봄부터 가을까지만 열어요.', 0, 53.12455, -117.77527],
   harrison: ['해리슨 온천 수영장', 'Harrison Public Pool', '브리티시컬럼비아', '캐나다', 3, 'bucket', '호숫가 마을의 실내 온천 수영장이에요. 밴쿠버에서 차로 두 시간쯤이에요.', 0, 49.30297, -121.78485],
   liard: ['리어드 강 온천', 'Liard River Hot Springs', '브리티시컬럼비아 북부', '캐나다', 3, 'leaf', '알래스카 고속도로 옆, 숲속 나무길을 걸어 들어가는 자연 온천이에요.', 0, 59.43129, -126.1002],
-  nordik: ['노르딕 스파 네이처', 'Nordik Spa-Nature', '퀘벡 첼시', '캐나다', 1, 'snow', '북미에서 손꼽히게 큰 북유럽식 스파예요. 숲속에서 사우나와 찬물을 오가요.', 0, 45.50487, -75.80223]
+  nordik: ['노르딕 스파 네이처', 'Nordik Spa-Nature', '퀘벡 첼시', '캐나다', 1, 'snow', '북미에서 손꼽히게 큰 북유럽식 스파예요. 숲속에서 사우나와 찬물을 오가요.', 0, 45.50487, -75.80223],
+
+  // 대만 더
+  chuantang: ['촨탕 온천', '川湯溫泉養生餐廳', '타이베이 양밍산', '대만', 3, 'egg', '양밍산 기슭에서 유황 온천에 담그고 밥까지 먹는 식당 겸 온천이에요.', 0, 25.13857, 121.52965],
+  jinshan: ['진산 총독 온천', '舊金山總督溫泉', '신베이 진산', '대만', 3, 'wave', '바닷가 마을 진산의 오래된 온천이에요. 바다를 보러 가는 길에 들러요.', 0, 25.22214, 121.64601],
+  taian: ['타이안 온천', '泰安溫泉', '먀오리', '대만', 3, 'leaf', '산골 계곡의 매끈한 물 온천 마을이에요.', 2, 24.4677, 120.95171],
+  guguan: ['구관 온천', '谷關溫泉', '타이중', '대만', 3, 'mountain', '타이중 산속 깊은 계곡의 온천 마을이에요.', 1.5, 24.20347, 121.00688],
+  sichongxi: ['쓰충시 온천', '四重溪溫泉', '핑둥', '대만', 3, 'sunset', '대만 남쪽 끝 컨딩 가는 길의 오래된 온천 마을이에요.', 1.5, 22.09383, 120.74664],
+  zhaori: ['자오르 온천', '朝日溫泉', '뤼다오섬', '대만', 3, 'wave', '섬 바닷가 바위 탕이에요. 바닷물이 데워진 드문 온천이에요.', 0, 22.63691, 121.50407],
+  suao: ['쑤아오 냉천', '蘇澳冷泉', '이란 쑤아오', '대만', 3, 'bubble', '차가운 탄산 샘물이에요. 여름에 들어가면 몸이 따끔따끔해요.', 0, 24.5968, 121.851],
+
+  // 핀란드 더
+  kulttuuri: ['쿨투우리사우나', 'Kulttuurisauna', '헬싱키 하카니에미', '핀란드', 1, 'stove', '바닷가의 조용한 장작 사우나예요. 말소리를 낮추고 쉬는 곳이에요.', 0, 60.17803, 24.96321],
+  lonna: ['론나섬 사우나', 'Lonnan sauna', '헬싱키 앞바다', '핀란드', 1, 'sunset', '작은 섬의 사우나예요. 여름에 배를 타고 가요.', 0, 60.15434, 24.98995],
+  uusisauna: ['우우시 사우나', 'Uusi Sauna', '헬싱키 예트케사리', '핀란드', 1, 'fire', '새 동네의 사우나 겸 식당이에요. 땀 빼고 수프 한 그릇 먹어요.', 0, 60.15936, 24.91812],
+  yrjonkatu: ['위르이외닌카투 수영장', 'Yrjönkadun uimahalli', '헬싱키 캄피', '핀란드', 1, 'drop', '1928년에 문을 연 오래된 실내 수영장과 사우나예요. 수영복 없이 들어가요. 남녀 요일이 달라요.', 0, 60.16834, 24.93908],
+  kaupinoja: ['카우피노야 사우나', 'Kaupinojan sauna', '탐페레', '핀란드', 1, 'pine', '숲속 호숫가 사우나예요. 겨울엔 얼음 구멍에 들어가요.', 0, 61.51524, 23.80446],
+  jatkankamppa: ['얏캉캄파 연기 사우나', 'Jätkänkämppä', '쿠오피오', '핀란드', 1, 'stove', '아주 큰 연기 사우나예요. 정해진 날에만 데우니 가기 전에 확인해요.', 0, 62.86596, 27.65725],
+
+  // 아이슬란드 더
+  hvammsvik: ['크밤스비크 온천', 'Hvammsvík', '크발피외르뒤르', '아이슬란드', 3, 'wave', '피오르 바닷가 노천탕이에요. 밀물과 썰물에 따라 물 온도가 바뀌어요.', 0, 64.37362, -21.56426],
+  krauma: ['크라우마', 'Krauma', '데이르다르퉁구', '아이슬란드', 3, 'steam', '유럽에서 물이 가장 많이 솟는 온천 바로 옆이에요. 그 물을 식혀서 받아요.', 0, 64.66453, -21.41134],
+  geosea: ['지오시', 'GeoSea', '후사비크', '아이슬란드', 3, 'whale', '고래 보러 가는 마을의 바다 온천이에요. 절벽 위에서 바다를 봐요.', 0, 66.05262, -17.36129],
+  reykjadalur: ['레이캬달루르 온천 개울', 'Reykjadalur', '크베라게르디', '아이슬란드', 3, 'mountain', '한 시간쯤 산길을 걸어 올라가면 따뜻한 개울에 몸을 담가요. 무료예요.', 0, 64.0435, -21.2128],
+  seljavalla: ['셀야발라 수영장', 'Seljavallalaug', '남부 해안', '아이슬란드', 3, 'leaf', '1923년에 산골짜기에 만든 오래된 야외 수영장이에요. 조금 걸어 들어가요.', 0, 63.55763, -19.62367],
+  sundholl: ['순드회들 수영장', 'Sundhöll Reykjavíkur', '레이캬비크', '아이슬란드', 3, 'bucket', '1937년에 문을 연 레이캬비크의 오래된 수영장이에요. 옥상에 뜨거운 탕이 있어요.', 0, 64.14167, -21.92017],
+  fontana: ['폰타나', 'Fontana', '라우가르바튼', '아이슬란드', 3, 'egg', '호숫가 증기 사우나예요. 땅속 열로 구운 빵도 맛봐요.', 0, 64.21481, -20.73022],
+
+  // 헝가리 더
+  palatinus: ['팔라티누스 야외 온천', 'Palatinus Strand', '부다페스트 머르기트섬', '헝가리', 3, 'sunset', '섬 안의 큰 야외 온천 수영장이에요. 여름에만 열어요.', 0, 47.52788, 19.04699],
+  egerszalok: ['에게르살로크 소금 언덕', 'Egerszalóki sódomb', '에게르살로크', '헝가리', 3, 'snow', '하얀 소금 언덕처럼 굳은 석회 비탈 옆 온천이에요.', 0, 47.8531, 20.33455],
+  egertorok: ['에게르 터키탕', 'Török Fürdő', '에게르', '헝가리', 3, 'moon', '1600년대 초에 지은 오스만 시대 탕이에요. 돔 아래 팔각 탕이 있어요.', 0, 47.89835, 20.38237],
+  hajduszoboszlo: ['허이두소보슬로 온천', 'Hungarospa', '허이두소보슬로', '헝가리', 3, 'wave', '유럽에서 손꼽히게 큰 온천 시설이에요. 탕이 아주 많아요.', 0, 47.4538, 21.39676],
+  harkany: ['하르카니 온천', 'Harkányi gyógyfürdő', '하르카니', '헝가리', 3, 'egg', '유황 냄새 나는 남쪽 온천 마을이에요.', 1, 45.85015, 18.23581],
+  zalakaros: ['잘라카로시 온천', 'Zalakarosi fürdő', '잘라카로시', '헝가리', 3, 'leaf', '헤비즈와 가까운 작은 온천 마을이에요.', 1.5, 46.55126, 17.12513],
+
+  // 독일 더
+  neukolln: ['노이쾰른 시립 목욕탕', 'Stadtbad Neukölln', '베를린', '독일', 0, 'gate', '1914년에 지은 신전 같은 실내 수영장과 사우나예요.', 0, 52.47919, 13.43973],
+  wiesbaden: ['카이저 프리드리히 테르메', 'Kaiser-Friedrich-Therme', '비스바덴', '독일', 3, 'lantern', '1913년 아르누보 타일로 꾸민 옛 목욕탕이에요. 옷 없이 들어가요.', 0, 50.0846, 8.23932],
+  carolus: ['카롤루스 테르멘', 'Carolus Thermen', '아헨', '독일', 3, 'steam', '로마 시대부터 쓰던 아헨의 온천이에요. 정원 사우나가 많아요.', 0, 50.78299, 6.09706],
+  tropical: ['트로피컬 아일랜드', 'Tropical Islands', '베를린 근처 크라우스니크', '독일', 1, 'sunset', '옛 비행선 격납고 안에 만든 열대 실내 물놀이장이에요. 사우나도 있어요.', 0, 52.03267, 13.76331],
+  badeschiff: ['바데쉬프', 'Badeschiff', '베를린', '독일', 0, 'wave', '강 위에 떠 있는 수영장이에요. 여름에 가요.', 0, 52.49763, 13.45367],
+  mediterana: ['메디테라나', 'Mediterana', '쾰른 근처', '독일', 1, 'moon', '지중해와 인도 궁전처럼 꾸민 큰 사우나예요.', 0, 50.96448, 7.13598],
+
+  // 이탈리아 더
+  qcmilano: ['QC 테르메 밀라노', 'QC Terme Milano', '밀라노', '이탈리아', 1, 'train', '옛 노면전차 안을 사우나로 꾸몄어요. 밀라노 도심이에요.', 0, 45.45178, 9.20172],
+  aquaria: ['아콰리아', 'Aquaria', '시르미오네', '이탈리아', 3, 'wave', '가르다 호수에 붙은 온천이에요. 호수 위에 떠 있는 것 같아요.', 0, 45.49493, 10.6047],
+  petriolo: ['페트리올로 온천', 'Bagni di Petriolo', '토스카나', '이탈리아', 3, 'steam', '강가 바위 사이로 뜨거운 물이 흘러내려요. 무료예요.', 0, 43.08033, 11.29949],
+  cavascura: ['카바스쿠라 온천', 'Terme di Cavascura', '이스키아섬', '이탈리아', 3, 'mountain', '절벽을 파서 만든 옛 탕이에요. 섬에서 가장 오래된 온천이라고 해요.', 0, 40.70401, 13.90464],
+  saturniaspa: ['사투르니아 온천 리조트', 'Terme di Saturnia', '토스카나 사투르니아', '이탈리아', 3, 'drop', '물레방아 폭포의 물이 솟는 샘 바로 옆 온천이에요.', 0, 42.65951, 11.51707],
+
+  // 영국 더
+  porchester: ['포체스터 스파', 'Porchester Spa', '런던', '영국', 0, 'lantern', '1929년 아르데코 건물 안의 터키탕이에요. 요일마다 남녀가 달라요.', 0, 51.51717, -0.18915],
+  portobello: ['포토벨로 터키탕', 'Portobello Turkish Baths', '에든버러', '영국', 0, 'wave', '바닷가 수영장 건물 안의 빅토리아 시대 터키탕이에요.', 0, 55.95303, -3.10688],
+  carnegie: ['카네기 터키탕', 'Carnegie Turkish Baths', '던펌린', '영국', 0, 'gate', '앤드루 카네기가 고향에 지어 준 터키탕이에요.', 0, 56.07418, -3.46055],
+  arlington: ['알링턴 배스', 'Arlington Baths', '글래스고', '영국', 0, 'drop', '1871년에 문을 연 회원제 목욕 클럽이에요. 체험 입장을 알아봐요.', 0, 55.87078, -4.27345],
+  romanbaths: ['로마 목욕탕', 'The Roman Baths', '배스', '영국', 3, 'steam', '2천 년 전 로마 목욕탕이에요. 들어갈 수는 없고 구경만 해요.', 0, 51.38108, -2.35967],
+  yorkhall: ['요크 홀 스파', 'York Hall', '런던 베스널 그린', '영국', 0, 'bucket', '권투 경기장 건물 아래의 터키탕이에요.', 0, 51.52899, -0.05588],
+
+  // 튀르키예 더
+  galatasaray: ['갈라타사라이 하맘', 'Galatasaray Hamamı', '이스탄불 베이오을루', '튀르키예', 0, 'tower', '1481년부터 이어진 오래된 하맘이에요.', 0, 41.03281, 28.97987],
+  agahamam: ['아아 하맘', 'Ağa Hamamı', '이스탄불 베이오을루', '튀르키예', 0, 'bucket', '이스티클랄 거리 뒷골목의 오래된 하맘이에요.', 0, 41.03316, 28.98186],
+  zeyrek: ['제이렉 치닐리 하맘', 'Zeyrek Çinili Hamam', '이스탄불 제이렉', '튀르키예', 0, 'plum', '오래 고쳐 다시 연 옛 하맘이에요. 푸른 타일을 구경해요.', 0, 41.01802, 28.95653],
+  suleymaniye: ['쉴레이마니예 하맘', 'Süleymaniye Hamamı', '이스탄불', '튀르키예', 0, 'moon', '큰 모스크 옆 하맘이에요. 남녀를 나누지 않아서 가족이나 커플만 받아요.', 0, 41.0159, 28.96566],
+  bursa: ['부르사 에스키 카플르자', 'Eski Kaplıca', '부르사', '튀르키예', 3, 'steam', '부르사의 오래된 온천탕이에요. 지금은 호텔 안에 있어요.', 0, 40.20282, 29.02307],
+
+  // 조지아 더
+  royalbath: ['로열 배스', 'სამეფო აბანო', '트빌리시', '조지아', 3, 'crane', '아바노투바니의 깔끔한 유황 목욕탕이에요. 개인 방을 빌려요.', 0, 41.68811, 44.81104],
+  abano5: ['아바노 5번', 'აბანო № 5', '트빌리시', '조지아', 3, 'bucket', '아바노투바니 골목의 유황 목욕탕이에요. 여럿이 함께 쓰는 탕도 있어요.', 0, 41.68864, 44.81121],
+  borjomi: ['보르조미 유황 노천탕', 'ბორჯომის პარკი', '보르조미', '조지아', 3, 'pine', '보르조미 공원 숲길 끝까지 걸어가면 따뜻한 유황 노천탕이 있어요.', 3, 41.83222, 43.39367],
+  sairme: ['사이르메', 'საირმე', '이메레티', '조지아', 3, 'mountain', '숲속 계곡의 광천 휴양지예요.', 2, 41.90599, 42.74398],
+  nunisi: ['누니시', 'ნუნისი', '이메레티', '조지아', 3, 'leaf', '숲속 작은 온천 휴양지예요. 피부에 좋다고 알려졌어요.', 2, 41.95526, 43.40513],
+  zekari: ['제카리', 'ზეკარი', '이메레티', '조지아', 3, 'snow', '산 고개에 있는 뜨거운 온천 휴양지예요.', 3, 41.96717, 42.92863],
+
+  // 뉴질랜드 더
+  hellsgate: ['헬스 게이트', "Hell's Gate", '로토루아', '뉴질랜드', 3, 'demon', '부글부글 끓는 땅 옆에서 진흙 목욕을 해요.', 0, -38.06405, 176.36094],
+  waikite: ['와이카이트 밸리', 'Waikite Valley Thermal Pools', '로토루아', '뉴질랜드', 3, 'steam', '김 나는 개울물을 받아 쓰는 노천탕이에요.', 0, -38.32738, 176.30245],
+  wairakei: ['와이라케이 테라스', 'Wairakei Terraces', '타우포', '뉴질랜드', 3, 'snow', '하얀 석회 계단 옆 노천탕이에요.', 0, -38.61612, 176.08392],
+  franzjosef: ['글레이셔 핫 풀', 'Glacier Hot Pools', '프란츠 요제프', '뉴질랜드', 3, 'pine', '빙하 마을 숲속의 노천탕이에요.', 0, -43.38422, 170.18408],
+  onsenqt: ['온센 핫 풀', 'Onsen Hot Pools', '퀸스타운', '뉴질랜드', 3, 'mountain', '절벽 위 나무 탕에서 강 협곡을 내려다봐요. 시간을 정해 혼자 써요.', 0, -44.981, 168.68543],
+  maruia: ['마루이아 온천', 'Maruia Hot Springs', '남섬 루이스 패스', '뉴질랜드', 3, 'leaf', '남섬 숲속의 일본식 온천이에요.', 0, -42.37902, 172.33333],
+  mounthot: ['마운트 핫 풀', 'Mount Hot Pools', '마운트 망가누이', '뉴질랜드', 3, 'wave', '바닷가 산 아래 짭짤한 바닷물 온천이에요.', 0, -37.63216, 176.17628],
+
+  // 캐나다 더
+  ainsworth: ['에인즈워스 온천', 'Ainsworth Hot Springs', '브리티시컬럼비아', '캐나다', 3, 'moon', '말굽 모양 동굴 속 온천을 걸어 들어가요.', 0, 49.73495, -116.91066],
+  nakusp: ['나쿠습 온천', 'Nakusp Hot Springs', '브리티시컬럼비아', '캐나다', 3, 'pine', '산속의 소박한 온천 수영장이에요.', 0, 50.29644, -117.68536],
+  takhini: ['타키니 온천', 'Takhini Hot Springs', '유콘 화이트호스', '캐나다', 3, 'snow', '겨울엔 젖은 머리카락이 얼어붙어요. 머리 얼리기 대회도 열려요.', 0, 60.86264, -135.22703],
+  fairmont: ['페어몬트 온천', 'Fairmont Hot Springs', '브리티시컬럼비아', '캐나다', 3, 'mountain', '캐나다에서 손꼽히게 큰 온천 수영장이에요.', 2, 50.33776, -115.86169],
+  radium: ['라듐 온천', 'Radium Hot Springs', '브리티시컬럼비아', '캐나다', 3, 'gate', '깎아지른 협곡 바위벽 아래 온천 수영장이에요.', 4, 50.62007, -116.07606],
+  botabota: ['보타보타', 'Bota Bota', '몬트리올', '캐나다', 1, 'wave', '몬트리올 항구에 뜬 배를 스파로 바꿨어요.', 0, 45.49983, -73.55095],
+  scandinave: ['스칸디나브 스파 휘슬러', 'Scandinave Spa Whistler', '휘슬러', '캐나다', 1, 'pine', '숲속에서 말없이 쉬는 북유럽식 스파예요.', 0, 50.13604, -122.94794],
+  hotcove: ['핫 스프링스 코브', 'Hot Springs Cove', '밴쿠버섬 토피노', '캐나다', 3, 'whale', '배나 수상비행기로 가서 숲길을 걸어 닿는 바닷가 온천이에요.', 0, 49.36335, -126.26721],
+
+  // 미국
+  buckstaff: ['벅스태프 배스하우스', 'Buckstaff Bathhouse', '아칸소 핫스프링스', '미국', 3, 'gate', '1912년부터 이어진 배스하우스 거리의 옛 목욕탕이에요. 옛날 방식 그대로 씻겨 줘요.', 0, 34.51242, -93.05358],
+  quapaw: ['쿼포 배스', 'Quapaw Baths', '아칸소 핫스프링스', '미국', 3, 'moon', '같은 거리의 돔 지붕 목욕탕이에요. 온천 탕이 여럿이에요.', 0, 34.51319, -93.05361],
+  rtbaths: ['러시안 앤 터키시 배스', 'Russian & Turkish Baths', '뉴욕 이스트빌리지', '미국', 1, 'stove', '1892년부터 이어진 뉴욕의 러시아식 사우나예요. 나뭇잎 다발로 두드려 줘요.', 0, 40.7285, -73.9827],
+  bathhousenyc: ['배스하우스 윌리엄스버그', 'Bathhouse', '뉴욕 브루클린', '미국', 1, 'drop', '옛 공장 건물을 고친 사우나와 냉탕이에요.', 0, 40.72052, -73.9574],
+  archimedes: ['아르키메데스 반야', 'Archimedes Banya', '샌프란시스코', '미국', 1, 'fire', '샌프란시스코 바닷가의 러시아식 반야예요.', 0, 37.73055, -122.37273],
+  wispa: ['위 스파', 'Wi Spa', '로스앤젤레스 코리아타운', '미국', 2, 'egg', 'LA 코리아타운의 24시간 찜질방이에요.', 0, 34.06083, -118.28255],
+  olympus: ['올림푸스 스파', 'Olympus Spa', '시애틀 근처 린우드', '미국', 2, 'milk', '여성 전용 한국식 스파예요. 때도 밀어요.', 0, 47.82251, -122.28459],
+  glenwood: ['글렌우드 온천', 'Glenwood Hot Springs Pool', '콜로라도', '미국', 3, 'mountain', '세계에서 손꼽히게 큰 온천 수영장이에요.', 0, 39.54957, -107.32371],
+  strawberry: ['스트로베리 파크 온천', 'Strawberry Park Hot Springs', '콜로라도 스팀보트', '미국', 3, 'pine', '산골짜기 돌탕이에요. 해가 지면 어른만 들어가요.', 0, 40.56, -106.8497],
+  chena: ['체나 온천', 'Chena Hot Springs', '알래스카', '미국', 3, 'snow', '페어뱅크스에서 가는 온천이에요. 겨울밤엔 오로라를 기다려요.', 0, 65.0529, -146.05894],
+  tenthousand: ['텐 사우전드 웨이브스', 'Ten Thousand Waves', '뉴멕시코 산타페', '미국', 3, 'lantern', '일본 료칸을 본떠 산속에 만든 온천 스파예요.', 0, 35.71724, -105.89037],
+
+  // 오스트리아
+  felsen: ['펠젠테르메', 'Felsentherme', '바트가슈타인', '오스트리아', 3, 'mountain', '바위산을 파서 만든 온천이에요. 기차역 바로 옆이에요.', 0, 47.11103, 13.13338],
+  alpen: ['알펜테르메', 'Alpentherme Gastein', '바트호프가슈타인', '오스트리아', 3, 'snow', '알프스 산을 보며 담그는 큰 온천이에요.', 0, 47.16916, 13.10481],
+  blumau: ['로그너 바트 블루마우', 'Rogner Bad Blumau', '슈타이어마르크', '오스트리아', 3, 'plum', '훈데르트바서가 꾸민 알록달록 동화 같은 온천 마을이에요.', 0, 47.12426, 16.05093],
+  aquadome: ['아쿠아 돔', 'Aqua Dome', '티롤 랭겐펠트', '오스트리아', 3, 'bubble', '산골짜기에 접시 모양 탕이 둥둥 떠 있어요.', 0, 47.07008, 10.96478],
+  thermewien: ['테르메 빈', 'Therme Wien', '빈', '오스트리아', 3, 'train', '지하철 타고 가는 도시 온천이에요.', 0, 48.14378, 16.40119],
+  amalienbad: ['아말리엔바트', 'Amalienbad', '빈', '오스트리아', 0, 'lantern', '1926년에 지은 아르데코 수영장과 사우나예요.', 0, 48.17423, 16.37913],
+  heilstollen: ['가슈타인 치유 갱도', 'Gasteiner Heilstollen', '뵈크슈타인', '오스트리아', 1, 'train', '옛 광산 기차를 타고 들어가 따뜻한 굴속에 누워 쉬어요.', 0, 47.08008, 13.09727],
+  loipersdorf: ['로이퍼스도르프 온천', 'Therme Loipersdorf', '슈타이어마르크', '오스트리아', 3, 'wave', '언덕 마을의 큰 온천이에요.', 0, 46.98423, 16.1122],
+  badischl: ['바트이슐 온천', 'Salzkammergut-Therme', '바트이슐', '오스트리아', 3, 'drop', '소금 마을의 짭짤한 물 온천이에요.', 0, 47.71264, 13.6251],
+  kaprun: ['타우에른 스파', 'Tauern Spa Kaprun', '카프룬', '오스트리아', 3, 'fuji', '빙하 산을 보며 담그는 산속 온천이에요.', 0, 47.28254, 12.76005],
+
+  // 체코
+  mlynska: ['물린스카 콜로나다', 'Mlýnská kolonáda', '카를로비바리', '체코', 3, 'gate', '기둥이 늘어선 회랑에서 따뜻한 온천물을 컵에 받아 마셔요.', 0, 50.22529, 12.88179],
+  vridlo: ['브르지들로 간헐천', 'Vřídelní kolonáda', '카를로비바리', '체코', 3, 'steam', '뜨거운 물이 높이 솟는 간헐천을 실내에서 봐요.', 0, 50.22273, 12.88344],
+  thermal: ['호텔 테르말 온천 수영장', 'Hotel Thermal', '카를로비바리', '체코', 3, 'sunset', '언덕 위 야외 온천 수영장에서 도시를 내려다봐요.', 0, 50.22879, 12.8765],
+  marianske: ['마리안스케라즈네', 'Mariánské Lázně', '서보헤미아', '체코', 3, 'lantern', '노래하는 분수가 있는 긴 회랑의 온천 도시예요.', 1.5, 49.97842, 12.70635],
+  frantiskovy: ['프란티슈코비라즈네', 'Františkovy Lázně', '서보헤미아', '체코', 3, 'leaf', '노란 건물이 늘어선 작은 온천 도시예요.', 1.5, 50.12237, 12.34885],
+  luhacovice: ['루하초비체', 'Lázně Luhačovice', '모라비아', '체코', 3, 'willow', '동화 같은 나무 장식 건물이 있는 온천 마을이에요.', 1, 49.11076, 17.76405],
+  jachymov: ['야히모프 라듐 팰리스', 'Radium Palace', '야히모프', '체코', 3, 'tower', '세계 처음으로 라돈 온천을 연 마을의 큰 호텔 온천이에요.', 0, 50.35851, 12.93413],
+  teplice: ['테플리체', 'Lázně Teplice', '테플리체', '체코', 3, 'crane', '중부 유럽에서 손꼽히게 오래된 온천 도시예요.', 1, 50.64232, 13.84205],
+  trebon: ['트르제본 오로라', 'Aurora Třeboň', '트르제본', '체코', 3, 'carp', '연못 마을의 진흙 찜질 온천이에요.', 0, 49.00262, 14.75093],
+  beerspa: ['맥주 스파 베르나르트', 'Beer Spa Bernard', '프라하', '체코', 0, 'milk', '맥주 재료를 푼 나무 욕조에 몸을 담가요.', 0, 50.08798, 14.42421],
+
+  // 스웨덴
+  ribersborg: ['리베르스보리 냉수욕장', 'Ribersborgs Kallbadhus', '말뫼', '스웨덴', 1, 'wave', '바다 위 나무 다리 끝의 냉수욕장과 사우나예요.', 0, 55.60522, 12.96572],
+  varberg: ['바르베리 냉수욕장', 'Varbergs Kallbadhus', '바르베리', '스웨덴', 1, 'tower', '바다 위에 지은 동화 같은 나무 냉수욕장이에요.', 0, 57.10882, 12.24102],
+  palsjo: ['폴셰 바덴', 'Pålsjöbaden', '헬싱보리', '스웨덴', 1, 'sunset', '바다 위 나무 냉수욕장과 사우나예요.', 0, 56.06507, 12.67726],
+  sturebadet: ['스투레바데트', 'Sturebadet', '스톡홀름', '스웨덴', 0, 'lantern', '1885년에 문을 연 스톡홀름 도심의 오래된 목욕탕이에요.', 0, 59.3358, 18.0734],
+  centralbadet: ['센트랄바데트', 'Centralbadet', '스톡홀름', '스웨덴', 0, 'leaf', '1904년 아르누보 건물의 목욕탕이에요. 안뜰 정원이 예뻐요.', 0, 59.33666, 18.06004],
+  yasuragi: ['야스라기', 'Yasuragi', '스톡홀름 근처', '스웨덴', 3, 'fuji', '일본식으로 꾸민 바닷가 스파예요. 유카타를 입고 다녀요.', 0, 59.34561, 18.24107],
+  hellasgarden: ['헬라스고르덴', 'Hellasgården', '스톡홀름 근처', '스웨덴', 1, 'pine', '숲속 호숫가 사우나예요. 겨울에 얼음 구멍에 들어가요.', 0, 59.28928, 18.16077],
+  arcticbath: ['아크틱 배스', 'Arctic Bath', '하라드스', '스웨덴', 1, 'snow', '강 위에 뜬 둥근 사우나예요. 겨울엔 얼음 위에 있어요.', 0, 66.08877, 20.937],
+  saltsjobaden: ['살트셰바덴 해수욕장', 'Saltsjöbadens friluftsbad', '스톡홀름 근처', '스웨덴', 0, 'bucket', '바닷가 옛 나무 해수욕장이에요. 여름에 가요.', 0, 59.27493, 18.3172],
+  frihamnen: ['예테보리 공공 사우나', 'Jubileumsparken', '예테보리', '스웨덴', 1, 'fire', '항구 공원의 녹슨 철판 공공 사우나예요.', 0, 57.71699, 11.95628],
+
+  // 노르웨이
+  kokoslo: ['코크 오슬로', 'KOK Oslo', '오슬로', '노르웨이', 1, 'fire', '항구에 뜬 장작 사우나 배예요. 피오르로 나가 바다에 뛰어들어요.', 0, 59.90709, 10.74745],
+  sukkerbiten: ['수케르비텐 사우나', 'Sukkerbiten', '오슬로', '노르웨이', 1, 'stove', '오페라하우스 옆 작은 섬에 사우나들이 모여 있어요.', 0, 59.90511, 10.75286],
+  sorenga: ['쇠렝가 바다 수영장', 'Sørenga sjøbad', '오슬로', '노르웨이', 0, 'wave', '도심 항구의 바다 수영장이에요.', 0, 59.90101, 10.75083],
+  frogner: ['프로그네르바데트', 'Frognerbadet', '오슬로', '노르웨이', 0, 'sunset', '조각 공원 옆 야외 수영장이에요. 여름에만 열어요.', 0, 59.92732, 10.70667],
+  thewell: ['더 웰', 'The Well', '오슬로 근처', '노르웨이', 1, 'drop', '북유럽에서 손꼽히게 큰 스파예요. 사우나가 아주 많아요.', 0, 59.79203, 10.81993],
+  farris: ['파리스 바드', 'Farris Bad', '라르비크', '노르웨이', 3, 'wave', '바닷가 나무 데크에 놓인 스파 호텔이에요.', 0, 59.04946, 10.02054],
+  pust: ['푸스트', 'Pust', '트롬쇠', '노르웨이', 1, 'moon', '북극 항구의 사우나예요. 차가운 바다로 뛰어들어요.', 0, 69.65089, 18.96254],
+  vulkana: ['불카나', 'Vulkana', '트롬쇠', '노르웨이', 1, 'whale', '배를 고친 스파예요. 피오르로 나가 사우나를 해요.', 0, 69.65179, 18.963],
+  nordnes: ['노르드네스 바다 수영장', 'Nordnes sjøbad', '베르겐', '노르웨이', 0, 'carp', '바닷가 수영장이에요. 일 년 내내 바다 수영을 하는 사람들이 있어요.', 0, 60.39897, 5.3025],
+  pirbadet: ['피르바데트', 'Pirbadet', '트론헤임', '노르웨이', 0, 'bubble', '항구 옆 큰 실내 수영장이에요. 사우나도 있어요.', 0, 63.44045, 10.40314],
+
+  // 모로코
+  mouassine: ['무아신 하맘', 'Hammam Mouassine', '마라케시', '모로코', 0, 'moon', '1500년대부터 이어진 마라케시 동네 대중 하맘이에요.', 0, 31.62955, -7.98873],
+  darelbacha: ['다르 엘 바샤 하맘', 'Hammam Dar el-Bacha', '마라케시', '모로코', 0, 'gate', '마라케시에서 손꼽히게 큰 옛 대중 하맘이에요.', 0, 31.62851, -7.99417],
+  rosehammam: ['장미 하맘', 'Hammam de la Rose', '마라케시', '모로코', 0, 'plum', '장미 향 나는 메디나 안의 하맘 스파예요.', 0, 31.63165, -7.99153],
+  babdoukkala: ['바브 두칼라 하맘', 'Bab Doukkala Hammam', '마라케시', '모로코', 0, 'bucket', '바브 두칼라 문 옆의 오래된 동네 하맘이에요.', 0, 31.63161, -7.99535],
+  mernissi: ['메르니시 하맘', 'Hammam Mernissi', '페스', '모로코', 0, 'lantern', '페스 메디나 입구 바브 부즐루드 근처의 동네 하맘이에요.', 0, 34.0616, -4.98356],
+  moulayyacoub: ['물레이 야쿠브 온천', 'Moulay Yacoub', '페스 근처', '모로코', 3, 'egg', '언덕 마을의 유황 온천이에요.', 1.5, 34.08747, -5.17943],
+  sidiharazem: ['시디 하라젬', 'Sidi Harazem', '페스 근처', '모로코', 3, 'drop', '광천수로 유명한 따뜻한 샘 마을이에요.', 1.5, 34.02906, -4.88239],
+  ziani: ['지아니 하맘', 'Hammam Ziani', '카사블랑카', '모로코', 0, 'steam', '카사블랑카 도심의 큰 하맘이에요. 때밀이와 마사지를 받아요.', 0, 33.58587, -7.61256],
+  pabst: ['파브스트 하맘', 'Hammam Pabst', '에사우이라', '모로코', 0, 'wave', '바닷가 옛 시가지의 작은 하맘이에요.', 0, 31.51502, -9.76801],
+  abaynou: ['아바이누 온천', 'Abaynou', '굴리민', '모로코', 3, 'sand', '사하라 가는 길목의 따뜻한 샘 마을이에요.', 2, 29.09484, -10.01921]
 };
 // 남성 전용인 곳과, 여탕을 고르면 대신 넣는 곳
 const MEN_ONLY = ['hokuo', 'karumaru', 'nikoh'];
+const WOMEN_ONLY = ['olympus'];
 const SWAP_F = { hokuo: 'thermaeyu', karumaru: 'laqua', nikoh: 'utatane' };
-const COUNTRIES = ['한국', '일본', '대만', '핀란드', '아이슬란드', '헝가리', '독일', '이탈리아', '영국', '튀르키예', '조지아', '뉴질랜드', '캐나다'];
+const COUNTRIES = ['한국', '일본', '대만', '핀란드', '스웨덴', '노르웨이', '아이슬란드', '독일', '오스트리아', '체코', '헝가리', '이탈리아', '영국', '튀르키예', '조지아', '모로코', '미국', '캐나다', '뉴질랜드'];
 const RALLIES = [
   { id: 'korea', t: '한국 온천 열두 마을', s: '주말마다 한 곳씩, 기차와 버스로', c: '#e2452f', cover: 'hanok', k: '한국', list: ['onyang', 'yuseong', 'suanbo', 'deoksan', 'dogo', 'bugok', 'baegam', 'deokgu', 'cheoksan', 'dongnae', 'haeundae', 'seongmo'], gift: '온천 임금님' },
   { id: 'jjim', t: '도시에서 하루 푹', s: '혼자 가도 어색하지 않은 큰 찜질방', c: '#c2571a', cover: 'kiln', k: '한국', list: ['forest', 'hanam', 'goyang', 'anseong', 'cimer', 'spaland', 'clubd'], gift: '양머리 장인' },
@@ -221,17 +386,24 @@ const RALLIES = [
   { id: 'korea2', t: '한국 온천 숨은 마을', s: '산 하나 걷고, 온천 하나', c: '#1c7a57', cover: 'forest', k: '한국', list: ['punggi', 'mungyeong', 'osaek', 'ildong', 'icheon', 'damyang', 'dogok', 'sanbang'], gift: '산길 온천꾼' },
   { id: 'kanto', t: '도쿄에서 기차로 온천', s: '아침에 떠나 저녁엔 김 나는 마을', c: '#c2571a', cover: 'steps', k: '일본', list: ['atami', 'yugawara', 'hakone', 'shuzenji', 'kinugawa', 'ikaho', 'kusatsu', 'bessho', 'shibu', 'nozawa'], gift: '특급 열차 단골' },
   { id: 'sanin', t: '서쪽 바다 작은 온천', s: '돗토리, 시마네, 야마구치로', c: '#34569a', cover: 'river', k: '일본', list: ['yumura', 'misasa', 'kaike', 'tamatsukuri', 'yunotsu', 'nagato', 'yuda'], gift: '산인 산책자' },
-  { id: 'finland', t: '핀란드 사우나 여섯', s: '헬싱키에서 탐페레까지, 땀 빼고 호수로', c: '#2b5fa8', cover: 'lake', k: '핀란드', list: ['loyly', 'allas', 'kotiharju', 'kuusijarvi', 'rajaportti', 'rauhaniemi'], gift: '사우나 요정' },
-  { id: 'iceland', t: '아이슬란드 김 나는 물', s: '용암 벌판과 오로라 아래 노천탕', c: '#0f7c86', cover: 'aurora', k: '아이슬란드', list: ['bluelagoon', 'skylagoon', 'laugardal', 'secretlagoon', 'forestlagoon', 'myvatn', 'vok'], gift: '오로라 목욕꾼' },
-  { id: 'hungary', t: '헝가리 온천 궁전', s: '부다페스트에서 하루 한 탕', c: '#b0801f', cover: 'river', k: '헝가리', list: ['szechenyi', 'rudas', 'lukacs', 'dandar', 'heviz', 'barlang'], gift: '도나우 체스 선수' },
-  { id: 'turkiye', t: '튀르키예 하맘과 하얀 계단', s: '돔 아래 대리석에 누워 쉬어요', c: '#8b3f93', cover: 'dome', k: '튀르키예', list: ['cemberlitas', 'cagaloglu', 'kilicali', 'hurrem', 'pamukkale'], gift: '거품 술탄' },
-  { id: 'taiwan', t: '대만 온천 일곱', s: '지하철 타고 가는 온천부터 산골까지', c: '#1c7a57', cover: 'steamtown', k: '대만', list: ['beitou', 'beitoupark', 'takinoyu', 'wulai', 'jiaoxi', 'guanziling', 'zhiben'], gift: '온천 달걀 장인' },
-  { id: 'germany', t: '독일 사우나와 온천 궁전', s: '바덴바덴, 뮌헨, 베를린', c: '#c2571a', cover: 'palace', k: '독일', list: ['friedrichsbad', 'caracalla', 'erding', 'volksbad', 'vabali', 'liquidrom'], gift: '아우프구스 박수꾼' },
-  { id: 'italy', t: '이탈리아 노천탕과 알프스', s: '토스카나의 공짜 온천부터', c: '#1c7a57', cover: 'steps', k: '이탈리아', list: ['saturnia', 'vignoni', 'sanfilippo', 'bormio', 'merano', 'poseidon'], gift: '토스카나 물개' },
-  { id: 'uk', t: '영국 옛 목욕탕 넷', s: '로마 사람들이 쓰던 온천 도시에서', c: '#34569a', cover: 'river', k: '영국', list: ['thermae', 'crossbath', 'harrogate', 'ironmonger'], gift: '빅토리아 신사' },
-  { id: 'georgia', t: '조지아 유황 목욕탕', s: '트빌리시 벽돌 돔 아래에서', c: '#b3261e', cover: 'dome', k: '조지아', list: ['abanotubani', 'chreli', 'gulo', 'tskaltubo'], gift: '유황 냄새 단골' },
-  { id: 'newzealand', t: '뉴질랜드 땅속 뜨거운 물', s: '모래를 파고, 개울에 앉고', c: '#0b7a99', cover: 'sea', k: '뉴질랜드', list: ['polynesian', 'kerosene', 'hotwater', 'taupo', 'hanmer', 'tekapo'], gift: '모래 삽 장인' },
-  { id: 'canada', t: '캐나다 숲속 노천 온천', s: '로키산맥과 북쪽 숲으로', c: '#2b5fa8', cover: 'snow', k: '캐나다', list: ['banff', 'miette', 'harrison', 'liard', 'nordik'], gift: '무스 친구' }
+  { id: 'finland', t: '핀란드 사우나 한 바퀴', s: '헬싱키에서 탐페레까지, 땀 빼고 호수로', c: '#2b5fa8', cover: 'lake', k: '핀란드', list: ['loyly', 'allas', 'kotiharju', 'kuusijarvi', 'rajaportti', 'rauhaniemi', 'kulttuuri', 'lonna', 'uusisauna', 'yrjonkatu', 'kaupinoja', 'jatkankamppa'], gift: '사우나 요정' },
+  { id: 'iceland', t: '아이슬란드 김 나는 물', s: '용암 벌판과 오로라 아래 노천탕', c: '#0f7c86', cover: 'aurora', k: '아이슬란드', list: ['bluelagoon', 'skylagoon', 'laugardal', 'secretlagoon', 'forestlagoon', 'myvatn', 'vok', 'hvammsvik', 'krauma', 'geosea', 'reykjadalur', 'seljavalla', 'sundholl', 'fontana'], gift: '오로라 목욕꾼' },
+  { id: 'hungary', t: '헝가리 온천 궁전', s: '부다페스트에서 하루 한 탕', c: '#b0801f', cover: 'river', k: '헝가리', list: ['szechenyi', 'rudas', 'lukacs', 'dandar', 'heviz', 'barlang', 'palatinus', 'egerszalok', 'egertorok', 'hajduszoboszlo', 'harkany', 'zalakaros'], gift: '도나우 체스 선수' },
+  { id: 'turkiye', t: '튀르키예 하맘과 하얀 계단', s: '돔 아래 대리석에 누워 쉬어요', c: '#8b3f93', cover: 'dome', k: '튀르키예', list: ['cemberlitas', 'cagaloglu', 'kilicali', 'hurrem', 'pamukkale', 'galatasaray', 'agahamam', 'zeyrek', 'suleymaniye', 'bursa'], gift: '거품 술탄' },
+  { id: 'taiwan', t: '대만 온천 한 바퀴', s: '지하철 타고 가는 온천부터 산골까지', c: '#1c7a57', cover: 'steamtown', k: '대만', list: ['beitou', 'beitoupark', 'takinoyu', 'wulai', 'jiaoxi', 'guanziling', 'zhiben', 'chuantang', 'jinshan', 'taian', 'guguan', 'sichongxi', 'zhaori', 'suao'], gift: '온천 달걀 장인' },
+  { id: 'germany', t: '독일 사우나와 온천 궁전', s: '바덴바덴, 뮌헨, 베를린', c: '#c2571a', cover: 'palace', k: '독일', list: ['friedrichsbad', 'caracalla', 'erding', 'volksbad', 'vabali', 'liquidrom', 'neukolln', 'wiesbaden', 'carolus', 'tropical', 'badeschiff', 'mediterana'], gift: '아우프구스 박수꾼' },
+  { id: 'italy', t: '이탈리아 노천탕과 알프스', s: '토스카나의 공짜 온천부터', c: '#1c7a57', cover: 'steps', k: '이탈리아', list: ['saturnia', 'vignoni', 'sanfilippo', 'bormio', 'merano', 'poseidon', 'qcmilano', 'aquaria', 'petriolo', 'cavascura', 'saturniaspa'], gift: '토스카나 물개' },
+  { id: 'uk', t: '영국 옛 목욕탕', s: '로마 사람들이 쓰던 온천 도시에서', c: '#34569a', cover: 'river', k: '영국', list: ['thermae', 'crossbath', 'harrogate', 'ironmonger', 'porchester', 'portobello', 'carnegie', 'arlington', 'romanbaths', 'yorkhall'], gift: '빅토리아 신사' },
+  { id: 'georgia', t: '조지아 유황 목욕탕', s: '트빌리시 벽돌 돔 아래에서', c: '#b3261e', cover: 'dome', k: '조지아', list: ['abanotubani', 'chreli', 'gulo', 'tskaltubo', 'royalbath', 'abano5', 'borjomi', 'sairme', 'nunisi', 'zekari'], gift: '유황 냄새 단골' },
+  { id: 'newzealand', t: '뉴질랜드 땅속 뜨거운 물', s: '모래를 파고, 개울에 앉고', c: '#0b7a99', cover: 'sea', k: '뉴질랜드', list: ['polynesian', 'kerosene', 'hotwater', 'taupo', 'hanmer', 'tekapo', 'hellsgate', 'waikite', 'wairakei', 'franzjosef', 'onsenqt', 'maruia', 'mounthot'], gift: '모래 삽 장인' },
+  { id: 'canada', t: '캐나다 숲속 노천 온천', s: '로키산맥과 북쪽 숲으로', c: '#2b5fa8', cover: 'snow', k: '캐나다', list: ['banff', 'miette', 'harrison', 'liard', 'nordik', 'ainsworth', 'nakusp', 'takhini', 'fairmont', 'radium', 'botabota', 'scandinave', 'hotcove'], gift: '무스 친구' },
+  { id: 'usa', t: '미국 배스하우스와 온천', s: '뉴욕 사우나부터 알래스카 오로라 온천까지', c: '#2459b8', cover: 'steamtown', k: '미국', list: ['buckstaff', 'quapaw', 'rtbaths', 'bathhousenyc', 'archimedes', 'wispa', 'glenwood', 'strawberry', 'chena', 'tenthousand'], gift: '온천 카우보이' },
+  { id: 'austria', t: '오스트리아 알프스 온천', s: '빈에서 지하철, 산골에서 기차', c: '#1c7a57', cover: 'forest', k: '오스트리아', list: ['thermewien', 'amalienbad', 'felsen', 'alpen', 'heilstollen', 'kaprun', 'aquadome', 'badischl', 'blumau', 'loipersdorf'], gift: '알프스 요들러' },
+  { id: 'czech', t: '체코 온천 도시 산책', s: '온천물은 컵으로 받아 마셔요', c: '#8b3f93', cover: 'palace', k: '체코', list: ['mlynska', 'vridlo', 'thermal', 'marianske', 'frantiskovy', 'jachymov', 'teplice', 'luhacovice', 'trebon', 'beerspa'], gift: '온천 컵 수집가' },
+  { id: 'sweden', t: '스웨덴 냉수욕장과 사우나', s: '바다 위 나무 집에서 땀 빼고 풍덩', c: '#2b5fa8', cover: 'lake', k: '스웨덴', list: ['ribersborg', 'varberg', 'palsjo', 'frihamnen', 'sturebadet', 'centralbadet', 'yasuragi', 'hellasgarden', 'saltsjobaden', 'arcticbath'], gift: '얼음 구멍 다이버' },
+  { id: 'norway', t: '노르웨이 피오르 사우나', s: '항구에 뜬 사우나에서 바다로', c: '#34569a', cover: 'fjord', k: '노르웨이', list: ['kokoslo', 'sukkerbiten', 'sorenga', 'frogner', 'thewell', 'farris', 'nordnes', 'pirbadet', 'pust', 'vulkana'], gift: '피오르 다이버' },
+  { id: 'morocco', t: '모로코 하맘 골목', s: '메디나 골목 끝 김 나는 문', c: '#c2571a', cover: 'dome', k: '모로코', list: ['mouassine', 'darelbacha', 'rosehammam', 'babdoukkala', 'mernissi', 'moulayyacoub', 'sidiharazem', 'ziani', 'pabst', 'abaynou'], gift: '하맘 단골' },
+  { id: 'world', t: '세계 목욕 명소 한 바퀴', s: '나라마다 가장 이름난 한 곳씩', c: '#1c2a4a', cover: 'globe', k: '세계', list: ['dongnae', 'kusatsu', 'beitou', 'loyly', 'ribersborg', 'kokoslo', 'bluelagoon', 'friedrichsbad', 'blumau', 'vridlo', 'szechenyi', 'saturnia', 'thermae', 'cemberlitas', 'abanotubani', 'mouassine', 'buckstaff', 'banff', 'polynesian'], gift: '세계 목욕 여행자' }
 ];
 // 장소 없이도 채우는 빙고
 const BINGO = ['새벽 첫 탕', '목욕 후 바나나우유', '비 오는 날 노천탕', '냉탕 1분 버티기', '세신 받아 보기', '혼자 밥까지 먹고 오기', '굴뚝 있는 목욕탕', '여행 마지막 날 목욕', '식혜와 구운 달걀', '눈 맞으며 노천탕', '후지산 벽화 보기', '주인과 한마디', '휴대폰 없이 두 시간', '병우유 원샷', '수건 하나 사 오기', '막차 전 마지막 탕'];
