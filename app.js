@@ -13,7 +13,10 @@ const dot = d => d.slice(2).replace(/-/g, '.');
 /* 저장. 방문 기록은 예전 사이트와 같은 자리(IndexedDB)에 그대로 둡니다. */
 let db, rows = [], osm = [];
 const wishes = new Set(readLocal('bath-wishes-1', []));
+
 const mine = Object.assign({ custom: [], bingo: [], pack: [], drinks: {}, places: [] }, readLocal('bath-v2', {}));
+mine.pack = packFix(mine.pack);
+function packFix(l) { return [...new Set((l || []).map(x => Number.isInteger(x) ? PACK_OLD[x] : x).filter(x => typeof x === 'string' && x.length < 60))] }
 function readLocal(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
 function keep() { try { localStorage.setItem('bath-v2', JSON.stringify(mine)); localStorage.setItem('bath-wishes-1', JSON.stringify([...wishes])) } catch { toast('저장 공간이 없어서 저장하지 못했어요') } }
 async function openDB() {
@@ -61,6 +64,7 @@ let region = '전체', map, picks = {}, find = { q: '', c: '전체', t: -1, w: 0
 let pickC = readLocal('bath-pickc', '전체'); if (!['전체', ...COUNTRIES].includes(pickC)) pickC = '전체';
 const pickIds = () => { const a = Object.keys(spot), f = a.filter(id => (pickC === '전체' || spot[id].c === pickC) && canGo(spot[id])); return f.length ? f : a };
 const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
+let readC = readLocal('bath-readc', '일본'); if (!COUNTRIES.includes(readC)) readC = '일본';
 let night = null, newYuzu = false, justId = '';
 const isNight = () => night ?? (new Date().getHours() >= 18 || new Date().getHours() < 6);
 function render(top) {
@@ -169,7 +173,8 @@ const row = s => `<li><button class="prow" data-spot="${esc(s.id)}"><svg class="
 
 function readView() {
   return `<div class="wrap"><h1 class="ptitle">담그기 전에 읽어요</h1>${GUIDES.map((g, i) => `<article class="guide rv ${g.dark ? 'dark' : ''}" style="--c:${g.c}"><div><h2>${g.t}</h2>${cover(g.cover)}</div><dl>${g.b.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></article>`).join('')}
-<div class="two"><section class="box"><h2>목욕 가방</h2><p>챙긴 것부터 눌러요.</p><div class="pack">${PACK.map((p, i) => `<button data-pack="${i}" aria-pressed="${mine.pack.includes(i)}"><i>${icon('check')}</i>${p}</button>`).join('')}</div><button class="quiet" data-do="unpack">다시 싸기</button></section><section class="box ink"><h2>탕에서 쓰는 일본어</h2><ul class="words">${WORDS.map(w => `<li><b>${w[0]}</b><span lang="ja">${w[1]}</span><small>${w[2]}</small></li>`).join('')}</ul></section></div></div>`;
+<section class="rv"><h2>어느 나라로 가요?</h2><p class="fine">고른 나라에 맞춰 목욕 가방과 말 한마디가 바뀌어요.</p><div class="chips readc">${COUNTRIES.map(x => `<button data-readc="${x}" aria-pressed="${x === readC}">${x}</button>`).join('')}</div></section>
+<div class="two"><section class="box"><h2>${readC} 목욕 가방</h2><p>챙긴 것부터 눌러요.</p><div class="pack">${[...PACK, ...(PACK_C[readC] || [])].map(p => `<button data-pack="${esc(p)}" aria-pressed="${mine.pack.includes(p)}"><i>${icon('check')}</i>${esc(p)}</button>`).join('')}</div><button class="quiet" data-do="unpack">다시 싸기</button></section>${(() => { const L = LANG_OF(readC); return L ? `<section class="box ink"><h2>탕에서 쓰는 ${L[0]}</h2><ul class="words">${L[2].map(w => `<li><b>${w[0]}</b><span lang="${L[1]}">${w[1]}</span><small>${w[2]}</small></li>`).join('')}</ul></section>` : '<section class="box ink"><h2>한국은 말 걱정 없어요</h2><p>“세신 받을게요” 한마디면 충분해요. 동네 목욕탕은 현금을 챙기면 편해요.</p></section>' })()}</div></div>`;
 }
 
 /* 창 */
@@ -311,7 +316,8 @@ document.addEventListener('click', e => {
   else if ('sex' in d) { sex = d.sex; try { localStorage.setItem('bath-sex', JSON.stringify(sex)) } catch { } render(); $(`[data-sex="${sex}"]`)?.focus({ preventScroll: true }); toast(sex === 'f' ? '여탕 기준으로 바꿨어요' : sex === 'm' ? '남탕 기준으로 바꿨어요' : '고르지 않음으로 바꿨어요') }
   else if (d.copy) { const r = rallies().find(x => x.id === d.copy); if (r) { const id = 'my' + Date.now().toString(36); mine.custom.push({ id, t: r.t.slice(0, 20) + ' 내 판', c: INKS[mine.custom.length % 6], cover: r.cover, spots: r.spots.map(({ id, n, j, a, c, t, ll, m, note, km, osm }) => ({ id, n, j, a, c, t, ll, m, note, km, osm })) }); keep(); location.hash = '#/r/' + id; setTimeout(() => makeRally(id), 50) } }
   else if (d.bingo) { const a = bingoLines(new Set(mine.bingo)); flip(mine.bingo, +d.bingo); render(); if (bingoLines(new Set(mine.bingo)) > a) { toast('빙고 한 줄!'); confetti(60) } $(`[data-bingo="${d.bingo}"]`).focus({ preventScroll: true }) }
-  else if (d.pack) { flip(mine.pack, +d.pack); render(); $(`[data-pack="${d.pack}"]`).focus({ preventScroll: true }) }
+  else if (d.pack) { flip(mine.pack, d.pack); render(); $(`[data-pack="${CSS.escape(d.pack)}"]`)?.focus({ preventScroll: true }) }
+  else if (d.readc) { readC = d.readc; try { localStorage.setItem('bath-readc', JSON.stringify(readC)) } catch { } render(); $(`[data-readc="${readC}"]`)?.focus({ preventScroll: true }) }
   else if (d.add) { const { id, n, j, a, c, t, ll, m, note, km, osm } = getSpot(d.add); draft.spots.push({ id, n, j, a, c, t, ll, m, note, km, osm }); dlg.redraw() }
   else if (d.drop) { draft.spots.splice(+d.drop, 1); dlg.redraw() }
   else if (d.fc || d.ft || 'fw' in d) { if (d.fc) find.c = d.fc; else if (d.ft) find.t = find.t === +d.ft ? -1 : +d.ft; else find.w = !find.w; $$('[data-fc]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fc === find.c)); $$('[data-ft]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.ft === find.t)); $('[data-fw]').setAttribute('aria-pressed', !!find.w); drawFound(true) }
@@ -324,7 +330,7 @@ $('#bk').onchange = async e => {
     const okSpot = s => s && typeof s.id === 'string' && typeof s.n === 'string' && TYPES[s.t];
     if (confirm(`지금 기록 ${rows.length}건을 백업 파일의 ${r.length}건으로 바꿀까요?`) && await commit(r)) {
       if (Array.isArray(o.wishes)) { wishes.clear(); o.wishes.filter(w => typeof w === 'string').forEach(w => wishes.add(w)) }
-      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)).map(c => ({ ...c, cover: COVERS[c.cover] ? c.cover : undefined })); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = (o.v2.pack || []).filter(Number.isInteger); mine.places = (o.v2.places || []).filter(p => p && /^mp\w+$/.test(p.id) && typeof p.n === 'string' && typeof p.a === 'string' && ALLC.includes(p.c) && TYPES[p.t] && MOTIF[p.m] && (p.ll === null || (Array.isArray(p.ll) && p.ll.length === 2 && p.ll.every(Number.isFinite)))).map(({ id, n, a, c, t, m, ll, note }) => ({ id, n, a, c, t, m, ll, note: typeof note === 'string' ? note.slice(0, 200) : '', mine: 1 })); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
+      if (o.v2) { mine.custom = (o.v2.custom || []).filter(c => /^my\w+$/.test(c.id) && INKS.includes(c.c) && typeof c.t === 'string' && Array.isArray(c.spots) && c.spots.every(okSpot)).map(c => ({ ...c, cover: COVERS[c.cover] ? c.cover : undefined })); mine.bingo = (o.v2.bingo || []).filter(Number.isInteger); mine.pack = packFix(o.v2.pack); mine.places = (o.v2.places || []).filter(p => p && /^mp\w+$/.test(p.id) && typeof p.n === 'string' && typeof p.a === 'string' && ALLC.includes(p.c) && TYPES[p.t] && MOTIF[p.m] && (p.ll === null || (Array.isArray(p.ll) && p.ll.length === 2 && p.ll.every(Number.isFinite)))).map(({ id, n, a, c, t, m, ll, note }) => ({ id, n, a, c, t, m, ll, note: typeof note === 'string' ? note.slice(0, 200) : '', mine: 1 })); mine.drinks = Object.fromEntries(Object.entries(o.v2.drinks || {}).filter(([k, v]) => DRINKS[k] && Number.isInteger(v) && v > 0)) }
       keep(); render(); toast('백업을 불러왔어요');
     }
   } catch { toast('목욕여권 백업 파일이 아니에요') } e.target.value = '';

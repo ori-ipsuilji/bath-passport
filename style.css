@@ -204,3 +204,4 @@ body{overflow-x:clip}.paper i{animation:inkin .58s step-end backwards}
 .ipre{display:flex;align-items:center;gap:14px;margin:12px 0 4px;color:#8b3f93}.ipre i{width:84px;display:block}.ipre span{color:var(--ink)}
 .where{display:block!important}.where legend{font-weight:700;margin-bottom:4px}.pmap{height:240px;border-radius:16px;margin:6px 0 10px;z-index:0}
 .mk.mine{width:36px;height:36px;padding:5px;color:#8b3f93}.mk.mine svg{width:100%;height:100%}.mk.mine.on{color:#fff}
+.readc{margin:8px 0 6px}.readc button{min-height:40px;padding:4px 14px}
